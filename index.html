@@ -128,7 +128,7 @@ button.bd-row:last-child{border-bottom:none}
 .oto-row{display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px dashed var(--line)}
 .oto-row:last-child{border-bottom:none}
 .oto-row .who{flex:1;min-width:0}
-.oto-row .who b{font-size:14.5px}
+.oto-row .who b{font-size:14.5px;display:inline}
 .oto-row .who span{display:block;font-size:12px;color:var(--muted)}
 .check{width:38px;height:38px;border-radius:9px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:16px;color:#fff;flex:none;padding:0}
 .check.on{background:var(--sage);border-color:var(--sage)}
@@ -272,8 +272,14 @@ input,select,textarea{padding:10px 12px;font-size:15px;border-radius:11px}
 .child-card{padding:8px;margin-bottom:6px}
 .kv{padding:6px 0;font-size:13.5px}
 .oto-row .who{min-width:0}
-.oto-row .who b{font-size:14.5px}
-.oto-row .who .gender{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:5px}
+.oto-group{border:1px solid var(--line);border-radius:14px;padding:7px 10px;margin-top:8px;background:var(--surface)}
+.oto-group-head{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px}
+.oto-group-head .sub{font-size:11.5px;color:var(--muted);font-weight:600}
+.oto-group-head .total{margin-left:auto;font-size:14px}
+.oto-group .oto-row{border-bottom:1px dashed var(--line)}
+.oto-group .oto-row:last-child{border-bottom:none}
+.oto-row .who b{font-size:14.5px;display:inline}
+.oto-row .who .gender{display:inline;font-size:11.5px;color:var(--muted);font-weight:600;margin-left:5px}
 .oto-row .who .meta{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bills{display:flex;flex-wrap:wrap}
 .bill small{display:inline;margin-right:4px}
@@ -851,13 +857,27 @@ function renderOtoshidama(){
       ${remainder?`<div class="bill"><small>端数</small>${yen(remainder)}</div>`:""}
       <div class="bill" style="background:var(--sage-soft);color:var(--sage)"><small>準備</small>${doneCnt} / ${kids.length} 人</div>
     </div>
-    ${kids.map(k=>`
-      <div class="oto-row">
-        <button class="check ${prepared[k.key]?"on":""}" data-prep="${k.key}" aria-label="準備完了">${prepared[k.key]?"✓":""}</button>
-        <div class="who"><b class="${prepared[k.key]?"done-txt":""}"><span class="side-dot ${sideClass(k.side)}"></span>${esc(k.name)}</b>${k.gender?`<span class="gender">${esc(k.gender)}</span>`:""}
-          <span class="meta">${k.rec.stage.age}歳・${k.rec.stage.label}・${esc(k.side)}${k.household?"・"+esc(k.household):""}${k.parentName?"（"+esc(k.parentName)+"）":""}</span></div>
-        <b>${yen(k.rec.amount)}</b>
-      </div>`).join("")}
+    ${(()=>{
+      const groups = {};
+      kids.forEach(k=>{ (groups[k.contactId]=groups[k.contactId]||[]).push(k); });
+      return Object.values(groups).map(list=>{
+        const head = list[0];
+        const subtotal = list.reduce((a,k)=>a+k.rec.amount,0);
+        const done = list.filter(k=>prepared[k.key]).length;
+        return `<div class="oto-group">
+          <div class="oto-group-head"><span class="side-dot ${sideClass(head.side)}"></span>${esc(head.parentName||head.name)}
+            <span class="sub">${esc(head.side)}${head.household?"・"+esc(head.household):""}・${list.length}人${done?"・準備"+done+"/"+list.length:""}</span>
+            <span class="total">${yen(subtotal)}</span></div>
+          ${list.map(k=>`
+          <div class="oto-row">
+            <button class="check ${prepared[k.key]?"on":""}" data-prep="${k.key}" aria-label="準備完了">${prepared[k.key]?"✓":""}</button>
+            <div class="who"><b class="${prepared[k.key]?"done-txt":""}">${esc(k.name)}</b>${k.gender?`<span class="gender">${esc(k.gender)}</span>`:""}
+              <span class="meta">${k.rec.stage.age}歳・${k.rec.stage.label}</span></div>
+            <b>${yen(k.rec.amount)}</b>
+          </div>`).join("")}
+        </div>`;
+      }).join("");
+    })()}
     <button class="btn btn-sage mt" id="otoRegisterBtn">${targetYear}年お年玉をまとめて履歴に登録</button>`;
   document.querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>{
     state.prepared[targetYear] = state.prepared[targetYear] || {};
