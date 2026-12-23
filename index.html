@@ -77,6 +77,16 @@ h2.sec .cnt.zero{background:var(--sage)}
 .alert-item.side-both{border-left-color:#9dbb97}
 .side-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .side-dot.side-husband{background:#7aa7c7}.side-dot.side-wife{background:#d29ab0}.side-dot.side-both{background:#9dbb97}
+.child-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.child-card .row1{display:flex;gap:8px;align-items:center}
+.child-card .row1 input{flex:1;min-width:0;font-weight:700}
+.child-card .row2{display:grid;grid-template-columns:1fr 1.2fr .8fr;gap:8px;margin-top:8px}
+.child-card .row2 label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.child-card select,.child-card input{padding:10px;font-size:15px}
+.child-del{flex:none;width:40px;height:44px;border:1px solid var(--line);background:var(--surface2);
+  border-radius:12px;color:var(--muted);font-size:15px}
+.age-wrap{display:flex;align-items:center;gap:4px}
+.age-wrap input{flex:1;min-width:0;text-align:center}
 .tree-side{margin:14px 2px 6px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:7px}
 .tree-side .cnt2{font-size:11.5px;color:var(--muted);font-weight:600}
 .tree-house{margin:8px 0 2px 6px;font-size:12.5px;font-weight:800;color:var(--muted)}
@@ -1160,7 +1170,7 @@ function openContactForm(existing, onSaved){
   const c = Object.assign({id:null,name:"",relationship:"",household_id:"",side:"共通",birth_year:"",address_memo:"",notes:""}, existing||{});
   openModal(`
     <h3>${existing?"人物を編集":"人物を追加"}</h3>
-    <div class="hint">子どもの生年を入れると、お年玉の推奨額が自動計算されます。</div>
+    <div class="hint">子どもを登録すると、お年玉の推奨額が自動計算されます。</div>
     <div class="grid2">
       <div class="field"><label>名前</label><input type="text" id="pName" value="${esc(c.name)}" placeholder="山田 太郎"></div>
       <div class="field"><label>よみがな（五十音順用）</label><input type="text" id="pReading" value="${esc(c.reading||"")}" placeholder="やまだ たろう"></div>
@@ -1221,21 +1231,25 @@ function openContactForm(existing, onSaved){
   };
   const renderChildRows = ()=>{
     $("childrenBox").innerHTML = childRows.length ? childRows.map((k,i)=>`
-      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-        <input type="text" data-kname="${i}" value="${esc(k.name)}" placeholder="名前" style="flex:1.2;min-width:0">
-        <select data-kgender="${i}" style="flex:.9;min-width:0">
-          <option value="" ${!k.gender?"selected":""}>性別</option>
-          <option ${k.gender==="男の子"?"selected":""}>男の子</option>
-          <option ${k.gender==="女の子"?"selected":""}>女の子</option>
-        </select>
-        <select data-kgrade="${i}" style="flex:1.1;min-width:0">
-          ${GRADE_OPTIONS.map(([g,label])=>`<option value="${g}" ${g===childGrade(k)?"selected":""}>${label}</option>`).join("")}
-        </select>
-        <span style="display:flex;align-items:center;gap:2px;flex:.62;min-width:0">
-          <input type="number" data-kage="${i}" inputmode="numeric" min="0" max="25"
-            value="${childAge(k)}" placeholder="歳" style="min-width:0;padding-left:8px;padding-right:4px">
-          <span style="font-size:12px;color:var(--muted)">歳</span></span>
-        <button type="button" class="status-btn" data-kdel="${i}" aria-label="削除">✕</button>
+      <div class="child-card">
+        <div class="row1">
+          <input type="text" data-kname="${i}" value="${esc(k.name)}" placeholder="子どもの名前">
+          <button type="button" class="child-del" data-kdel="${i}" aria-label="この子を削除">✕</button>
+        </div>
+        <div class="row2">
+          <div><label>性別</label><select data-kgender="${i}">
+            <option value="" ${!k.gender?"selected":""}>未設定</option>
+            <option ${k.gender==="男の子"?"selected":""}>男の子</option>
+            <option ${k.gender==="女の子"?"selected":""}>女の子</option>
+          </select></div>
+          <div><label>学年</label><select data-kgrade="${i}">
+            ${GRADE_OPTIONS.map(([g,label])=>`<option value="${g}" ${g===childGrade(k)?"selected":""}>${label}</option>`).join("")}
+          </select></div>
+          <div><label>年齢</label><span class="age-wrap">
+            <input type="number" data-kage="${i}" inputmode="numeric" min="0" max="25"
+              value="${childAge(k)}" placeholder="—"><span style="font-size:12.5px;color:var(--muted)">歳</span>
+          </span></div>
+        </div>
       </div>`).join("")
       : `<p class="note" style="margin:0">まだ登録がありません。</p>`;
     document.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=()=>{
