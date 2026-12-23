@@ -382,12 +382,10 @@ const curYear = () => new Date().getFullYear();
 function sampleState(){
   const y = curYear();
   const contacts = [
-    {id:"c1",name:"山田 太郎",reading:"やまだ たろう",relationship:"兄",household_id:"山田家",side:"父側",birth_year:null,address_memo:"東京都世田谷区…（サンプル）",notes:""},
-    {id:"c2",name:"山田 葵",reading:"やまだ あおい",relationship:"姪",is_child:true,household_id:"山田家",side:"父側",birth_year:y-8,address_memo:"",notes:""},
-    {id:"c3",name:"山田 湊",reading:"やまだ みなと",relationship:"甥",is_child:true,household_id:"山田家",side:"父側",birth_year:y-13,address_memo:"",notes:""},
-    {id:"c4",name:"佐藤 花",reading:"さとう はな",relationship:"妹",household_id:"佐藤家",side:"母側",birth_year:null,address_memo:"神奈川県横浜市…（サンプル）",notes:""},
-    {id:"c5",name:"佐藤 凛",reading:"さとう りん",relationship:"姪",is_child:true,household_id:"佐藤家",side:"母側",birth_year:y-5,address_memo:"",notes:""},
-    {id:"c6",name:"佐藤 悠真",reading:"さとう ゆうま",relationship:"甥",is_child:true,household_id:"佐藤家",side:"母側",birth_year:y-16,address_memo:"",notes:""},
+    {id:"c1",name:"山田 太郎",reading:"やまだ たろう",relationship:"兄",household_id:"山田家",side:"父側",birth_year:null,address_memo:"東京都世田谷区…（サンプル）",notes:"",children:[{id:"k1",name:"葵",gender:"女の子",birth_year:y-8,early_birth:false},{id:"k2",name:"湊",gender:"男の子",birth_year:y-13,early_birth:false}]},
+
+    {id:"c4",name:"佐藤 花",reading:"さとう はな",relationship:"妹",household_id:"佐藤家",side:"母側",birth_year:null,address_memo:"神奈川県横浜市…（サンプル）",notes:"",children:[{id:"k3",name:"凛",gender:"女の子",birth_year:y-5,early_birth:false},{id:"k4",name:"悠真",gender:"男の子",birth_year:y-16,early_birth:false}]},
+
     {id:"c7",name:"高橋 健一",reading:"たかはし けんいち",relationship:"友人",household_id:"高橋家",side:"共通",birth_year:null,address_memo:"",notes:"大学の同級生"},
     {id:"c8",name:"鈴木 美咲",reading:"すずき みさき",relationship:"職場",household_id:"",side:"共通",birth_year:null,address_memo:"",notes:""}
   ];
@@ -395,9 +393,9 @@ function sampleState(){
     {id:"t1",date:y+"-11-02",type:"GIFT_IN",category:"お祝い",event_name:"出産祝い",contact_id:"c1",amount:30000,item_detail:"現金・手渡し",related_transaction_id:null,status:"NEED_RETURN",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
     {id:"t2",date:y+"-11-20",type:"GIFT_IN",category:"お祝い",event_name:"出産祝い",contact_id:"c4",amount:20000,item_detail:"ベビー用品セット（概算）",related_transaction_id:null,status:"NEED_RETURN",handled_by:"妻",noshi_memo:"",updated_at:todayStr()},
     {id:"t3",date:y+"-12-01",type:"GIFT_OUT",category:"お祝い",event_name:"結婚祝い",contact_id:"c7",amount:30000,item_detail:"ご祝儀袋・郵送手配中",related_transaction_id:null,status:"IN_PROGRESS",handled_by:"共通",noshi_memo:"寿",updated_at:todayStr()},
-    {id:"t4",date:y+"-01-01",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c2",amount:3000,item_detail:"ポチ袋・手渡し",related_transaction_id:null,status:"DONE",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
-    {id:"t5",date:y+"-01-01",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c3",amount:5000,item_detail:"ポチ袋・手渡し",related_transaction_id:null,status:"DONE",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
-    {id:"t6",date:y+"-01-03",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c5",amount:1000,item_detail:"ポチ袋・手渡し",related_transaction_id:null,status:"DONE",handled_by:"妻",noshi_memo:"",updated_at:todayStr()},
+    {id:"t4",date:y+"-01-01",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c1",amount:3000,item_detail:"ポチ袋（葵）・手渡し",related_transaction_id:null,status:"DONE",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
+    {id:"t5",date:y+"-01-01",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c1",amount:5000,item_detail:"ポチ袋（湊）・手渡し",related_transaction_id:null,status:"DONE",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
+    {id:"t6",date:y+"-01-03",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c4",amount:1000,item_detail:"ポチ袋（凛）・手渡し",related_transaction_id:null,status:"DONE",handled_by:"妻",noshi_memo:"",updated_at:todayStr()},
     {id:"t7",date:y+"-06-15",type:"GIFT_OUT",category:"お祝い",event_name:"新築祝い",contact_id:"c8",amount:10000,item_detail:"商品券",related_transaction_id:null,status:"DONE",handled_by:"妻",noshi_memo:"御新築御祝",updated_at:todayStr()},
     {id:"t8",date:(y-1)+"-12-25",type:"GIFT_IN",category:"その他",event_name:"お歳暮",contact_id:"c7",amount:5000,item_detail:"食品ギフト（概算）",related_transaction_id:null,status:"DONE",handled_by:"共通",noshi_memo:"御歳暮",updated_at:todayStr()}
   ];
@@ -498,7 +496,7 @@ function normalize(s){
   const contacts = (Array.isArray(s?.contacts) ? s.contacts : [])
     .filter(c=>c && c.id && c.name)
     .map(c=>({ relationship:"", reading:"", household_id:"", side:"共通", birth_year:null,
-               early_birth:false, is_child:null, address_memo:"", notes:"", ...c,
+               early_birth:false, is_child:null, children:[], address_memo:"", notes:"", ...c,
                side: c.side==="夫側" ? "父側" : c.side==="妻側" ? "母側" : (c.side||"共通") }));
   const transactions = (Array.isArray(s?.transactions) ? s.transactions : [])
     .filter(t=>t && t.id && t.date && t.contact_id)
@@ -720,21 +718,36 @@ function renderHome(){
   document.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>openTxDetail(b.dataset.recent));
 }
 
+function otoEntries(targetYear){
+  const entries = [];
+  for(const c of state.contacts){
+    if(c.birth_year && c.is_child !== false){
+      const rec = recommended(c, targetYear);
+      if(rec && rec.stage.grade <= 16)
+        entries.push({key:c.id, contactId:c.id, name:c.name, gender:"", side:c.side,
+          household:c.household_id, parentName:"", rec, item:"ポチ袋"});
+    }
+    for(const k of (c.children||[])){
+      if(!k.birth_year) continue;
+      const rec = recommended({birth_year:k.birth_year, early_birth:k.early_birth}, targetYear);
+      if(rec && rec.stage.grade <= 16)
+        entries.push({key:k.id, contactId:c.id, name:k.name, gender:k.gender||"", side:c.side,
+          household:c.household_id, parentName:c.name, rec, item:"ポチ袋（"+k.name+"）"});
+    }
+  }
+  return entries.sort((a,b)=>b.rec.stage.age-a.rec.stage.age);
+}
 function renderOtoshidama(){
-  const targetYear = (new Date().getMonth() >= 10) ? curYear() + 1 : curYear(); // 11月以降は翌年分を準備
+  const targetYear = (new Date().getMonth() >= 10) ? curYear() + 1 : curYear();
   $("otoYearLab").textContent = targetYear + "年分";
-  const kids = state.contacts
-    .filter(c=>c.birth_year)
-    .map(c=>({c, rec: recommended(c, targetYear)}))
-    .filter(x=>x.rec && x.rec.stage.grade <= 16)
-    .sort((a,b)=>b.rec.stage.age-a.rec.stage.age);
+  const kids = otoEntries(targetYear);
   if(!kids.length){
-    $("otoCard").innerHTML = `<div class="empty">名簿で子どもの「生年」を登録すると、<br>推奨金額と新札の枚数を自動計算します。</div>`;
+    $("otoCard").innerHTML = `<div class="empty">名簿で子ども（名前・性別・学年）を登録すると、<br>推奨金額と新札の枚数を自動計算します。</div>`;
     return;
   }
   const {total,bills,remainder} = billBreakdown(kids.map(k=>k.rec.amount));
   const prepared = state.prepared[targetYear] || {};
-  const doneCnt = kids.filter(k=>prepared[k.c.id]).length;
+  const doneCnt = kids.filter(k=>prepared[k.key]).length;
   $("otoCard").innerHTML = `
     <div class="oto-total"><span class="note">${kids.length}人分・ポチ袋 ${kids.length}枚</span><span class="big">${yen(total)}</span></div>
     <div class="bills">
@@ -742,12 +755,12 @@ function renderOtoshidama(){
       ${remainder?`<div class="bill"><small>端数</small>${yen(remainder)}</div>`:""}
       <div class="bill" style="background:var(--sage-soft);color:var(--sage)"><small>準備</small>${doneCnt} / ${kids.length} 人</div>
     </div>
-    ${kids.map(({c,rec})=>`
+    ${kids.map(k=>`
       <div class="oto-row">
-        <button class="check ${prepared[c.id]?"on":""}" data-prep="${c.id}" aria-label="準備完了">${prepared[c.id]?"✓":""}</button>
-        <div class="who"><b class="${prepared[c.id]?"done-txt":""}"><span class="side-dot ${sideClass(c.side)}"></span>${esc(c.name)}</b>
-          <span>今年${rec.stage.age}歳・${rec.stage.label}・${esc(c.side)}${c.household_id?"・"+esc(c.household_id):""}</span></div>
-        <b>${yen(rec.amount)}</b>
+        <button class="check ${prepared[k.key]?"on":""}" data-prep="${k.key}" aria-label="準備完了">${prepared[k.key]?"✓":""}</button>
+        <div class="who"><b class="${prepared[k.key]?"done-txt":""}"><span class="side-dot ${sideClass(k.side)}"></span>${esc(k.name)}${k.gender?` <span style="font-weight:600;color:var(--muted);font-size:12px">${esc(k.gender)}</span>`:""}</b>
+          <span>今年${k.rec.stage.age}歳・${k.rec.stage.label}・${esc(k.side)}${k.household?"・"+esc(k.household):""}${k.parentName?"（"+esc(k.parentName)+"）":""}</span></div>
+        <b>${yen(k.rec.amount)}</b>
       </div>`).join("")}
     <button class="btn btn-sage mt" id="otoRegisterBtn">${targetYear}年お年玉をまとめて履歴に登録</button>`;
   document.querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>{
@@ -758,15 +771,16 @@ function renderOtoshidama(){
   $("otoRegisterBtn").onclick = ()=>{
     const registered = new Set(state.transactions
       .filter(t=>t.category==="お年玉" && t.event_name===targetYear+"年お年玉")
-      .map(t=>t.contact_id));
-    const targets = kids.filter(({c})=>!registered.has(c.id));
+      .map(t=>t.contact_id+"|"+t.item_detail));
+    const targets = kids.filter(k=>!registered.has(k.contactId+"|"+k.item) &&
+      !registered.has(k.contactId+"|ポチ袋"));
     if(!targets.length){ toast(targetYear+"年お年玉は全員分登録済みです"); return; }
     const status = todayStr() < targetYear+"-01-01" ? "IN_PROGRESS" : "DONE";
-    targets.forEach(({c,rec})=>{
+    targets.forEach(k=>{
       state.transactions.push({
         id:uid(), date:targetYear+"-01-01", type:"GIFT_OUT", category:"お年玉",
-        event_name:targetYear+"年お年玉", contact_id:c.id, amount:rec.amount,
-        item_detail:"ポチ袋", related_transaction_id:null, status,
+        event_name:targetYear+"年お年玉", contact_id:k.contactId, amount:k.rec.amount,
+        item_detail:k.item, related_transaction_id:null, status,
         handled_by:"共通", noshi_memo:"", updated_at:todayStr()
       });
     });
@@ -838,7 +852,7 @@ function renderContacts(){
     return `<button class="contact-row" data-contact="${c.id}">
       <div class="avatar ${sideClass(c.side)}">${esc(c.name.slice(0,1))}</div>
       <div class="who"><b>${esc(c.name)}</b>
-        <span>${esc(c.relationship||"")}${rec?"・今年"+rec.stage.age+"歳 "+rec.stage.label:""}</span></div>
+        <span>${esc(c.relationship||"")}${rec?"・今年"+rec.stage.age+"歳 "+rec.stage.label:""}${(c.children||[]).length?"・子ども"+c.children.length+"人（"+c.children.map(k=>esc(k.name)).join("・")+"）":""}</span></div>
     </button>`;
   };
   let html = "";
@@ -1076,6 +1090,10 @@ function openContactDetail(id){
     </div>
     ${rec?`<div class="kv"><span>現在の年齢・学年</span><b>今年${rec.stage.age}歳・${rec.stage.label}</b></div>
            <div class="kv"><span>お年玉の推奨額</span><b>${yen(rec.amount)}</b></div>`:""}
+    ${(c.children||[]).length?`<h2 class="sec">子ども（${c.children.length}人）</h2><div class="card">`+
+      c.children.map(k=>{ const r=recommended({birth_year:k.birth_year,early_birth:k.early_birth},curYear(),new Date().getMonth()+1);
+        return `<div class="kv"><span>${esc(k.name)}${k.gender?"（"+esc(k.gender)+"）":""}</span><b>${r?"今年"+r.stage.age+"歳・"+r.stage.label+"・お年玉 "+yen(r.amount):""}</b></div>`;}).join("")+
+      `</div>`:""}
     ${c.address_memo?`<div class="kv"><span>配送先メモ</span><b>${esc(c.address_memo)}</b></div>
       <button class="btn btn-ghost mt" id="cCopyAddr">住所メモをコピー</button>`:""}
     ${c.notes?`<div class="kv"><span>メモ</span><b>${esc(c.notes)}</b></div>`:""}
@@ -1136,7 +1154,7 @@ function openContactForm(existing, onSaved){
     <div class="field">
       <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:700">
         <input type="checkbox" id="pChild" style="width:22px;height:22px"
-          ${(c.is_child===true || (c.is_child==null && c.birth_year))?"checked":""}> 子ども（お年玉の対象）</label>
+          ${(c.is_child===true || (c.is_child==null && c.birth_year))?"checked":""}> この人自身もお年玉の対象（甥・姪を単独登録する場合）</label>
       <div id="childBox" style="margin-top:10px">
         <div class="grid2">
           <div class="field" style="margin:0"><label>今の学年</label><select id="pGrade">
@@ -1149,6 +1167,10 @@ function openContactForm(existing, onSaved){
         <p class="note" style="margin:6px 0 0">学年は年度が変わると自動で進みます。生年を直接直してもOKです。</p>
       </div>
     </div>
+    <div class="field"><label>子ども（お年玉対象・複数可）</label>
+      <div id="childrenBox"></div>
+      <button type="button" class="btn btn-ghost" id="addChildBtn" style="margin-top:6px">＋ 子どもを追加</button>
+    </div>
     <div class="field"><label>配送先メモ</label><textarea id="pAddr" rows="2" placeholder="住所・郵便番号など">${esc(c.address_memo)}</textarea></div>
     <div class="field"><label>メモ</label><textarea id="pNotes" rows="2">${esc(c.notes)}</textarea></div>
     <button class="btn btn-primary" id="pSave">${existing?"保存する":"追加する"}</button>
@@ -1158,6 +1180,49 @@ function openContactForm(existing, onSaved){
     $("pRelCustom").style.display = $("pRel").value==="__custom" ? "block" : "none";
     if($("pRel").value==="__custom") $("pRelCustom").focus();
   });
+  let childRows = (c.children||[]).map(k=>({...k}));
+  const gradeOfBirth = by=>{
+    const st = schoolStage(by, curYear(), new Date().getMonth()+1, false);
+    return st ? Math.max(0, Math.min(13, st.grade)) : 1;
+  };
+  const renderChildRows = ()=>{
+    $("childrenBox").innerHTML = childRows.length ? childRows.map((k,i)=>`
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+        <input type="text" data-kname="${i}" value="${esc(k.name)}" placeholder="名前" style="flex:1.2;min-width:0">
+        <select data-kgender="${i}" style="flex:.9;min-width:0">
+          <option value="" ${!k.gender?"selected":""}>性別</option>
+          <option ${k.gender==="男の子"?"selected":""}>男の子</option>
+          <option ${k.gender==="女の子"?"selected":""}>女の子</option>
+        </select>
+        <select data-kgrade="${i}" style="flex:1.1;min-width:0">
+          ${GRADE_OPTIONS.map(([g,label])=>`<option value="${g}" ${g===gradeOfBirth(k.birth_year)?"selected":""}>${label}</option>`).join("")}
+        </select>
+        <button type="button" class="status-btn" data-kdel="${i}" aria-label="削除">✕</button>
+      </div>`).join("")
+      : `<p class="note" style="margin:0">まだ登録がありません。</p>`;
+    document.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=()=>{
+      collectChildren(); childRows.splice(Number(b.dataset.kdel),1); renderChildRows();
+    });
+  };
+  const collectChildren = ()=>{
+    childRows = childRows.map((k,i)=>{
+      const now = new Date();
+      const fy = now.getMonth()+1 >= 4 ? now.getFullYear() : now.getFullYear()-1;
+      const grade = Number(document.querySelector(`[data-kgrade="${i}"]`)?.value ?? 1);
+      return { id:k.id||uid(),
+        name: document.querySelector(`[data-kname="${i}"]`)?.value.trim() || "",
+        gender: document.querySelector(`[data-kgender="${i}"]`)?.value || "",
+        birth_year: fy - 6 - grade, early_birth:false };
+    }).filter(k=>k.name);
+    return childRows;
+  };
+  $("addChildBtn").onclick = ()=>{
+    collectChildren();
+    childRows.push({id:uid(), name:"", gender:"", birth_year:curYear()-7, early_birth:false});
+    renderChildRows();
+    document.querySelector(`[data-kname="${childRows.length-1}"]`)?.focus();
+  };
+  renderChildRows();
   const syncChild = ()=>{ $("childBox").style.display = $("pChild").checked ? "block" : "none"; };
   $("pChild").addEventListener("change", syncChild); syncChild();
   const gradeToBirth = ()=>{
@@ -1178,7 +1243,7 @@ function openContactForm(existing, onSaved){
       household_id: $("pHouse").value.trim(),
       side: segVal($("modalBox"),"side"),
       birth_year: birth,
-      early_birth: $("pEarly").checked, is_child: $("pChild").checked,
+      early_birth: $("pEarly").checked, is_child: $("pChild").checked, children: collectChildren(),
       address_memo: $("pAddr").value.trim(),
       notes: $("pNotes").value.trim()
     };
