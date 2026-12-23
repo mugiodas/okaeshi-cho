@@ -1,0 +1,38 @@
+{
+  "background_color": "#faf7f2",
+  "description": "夫婦で共有する、お祝い・お返し・お年玉の送付/受領履歴管理",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "ja",
+  "name": "お祝い帳｜お返し・お年玉管理",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "お祝い帳",
+  "start_url": "./index.html",
+  "theme_color": "#2f4a5e"
+}

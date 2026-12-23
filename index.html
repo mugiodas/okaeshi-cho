@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4a5e">
+<meta name="description" content="夫婦で共有する、お祝い・お返し・お年玉の送付/受領履歴管理">
+<title>お祝い帳｜お返し・お年玉管理</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#faf7f2; --surface:#ffffff; --surface2:#f3efe7;
+  --ink:#334155; --muted:#7c8a99; --line:#e7e0d2;
+  --navy:#2f4a5e; --navy-soft:#e8eff3;
+  --sage:#6d8a6a; --sage-soft:#ecf2ea;
+  --amber:#b07d2b; --amber-soft:#faf0dc;
+  --rose:#b0524f; --rose-soft:#f9eae9;
+  --sky:#4a7ca5; --sky-soft:#e9f1f8;
+  --radius:16px; --shadow:0 2px 10px rgba(51,65,85,.07);
+  --tab-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.55;
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px calc(var(--tab-h) + 92px)}
+header.top{
+  position:sticky;top:0;z-index:20;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.top-in{max-width:640px;margin:0 auto;padding:12px 14px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:19px;margin:0;letter-spacing:.04em;color:var(--navy)}
+.top .sub{font-size:11.5px;color:var(--muted)}
+.sync-pill{margin-left:auto;font-size:11.5px;padding:5px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap;border:1px solid var(--line)}
+.sync-pill.shared{background:var(--sage-soft);color:var(--sage);border-color:#d4e2d0;font-weight:700}
+h2.sec{font-size:15px;margin:22px 2px 10px;color:var(--navy);display:flex;align-items:center;gap:7px}
+h2.sec .cnt{font-size:12px;color:#fff;background:var(--rose);border-radius:999px;padding:1px 8px;font-weight:700}
+h2.sec .cnt.zero{background:var(--sage)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:13.5px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b-need{background:var(--rose-soft);color:var(--rose)}
+.b-prog{background:var(--amber-soft);color:var(--amber)}
+.b-done{background:var(--sage-soft);color:var(--sage)}
+.b-husband{background:var(--sky-soft);color:var(--sky)}
+.b-wife{background:var(--rose-soft);color:#a85a72}
+.b-both{background:var(--sage-soft);color:var(--sage)}
+.b-side{background:var(--surface2);color:var(--muted)}
+.b-out{background:var(--navy-soft);color:var(--navy)}
+.b-in{background:var(--amber-soft);color:var(--amber)}
+.alert-item{display:flex;gap:10px;align-items:flex-start;padding:12px 2px;border-bottom:1px dashed var(--line)}
+.alert-item:last-child{border-bottom:none}
+.alert-main{flex:1;min-width:0}
+.alert-title{font-weight:700;font-size:14.5px}
+.alert-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.alert-amt{font-weight:800;color:var(--navy);white-space:nowrap}
+.late{color:var(--rose);font-weight:800}
+.status-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--navy);min-height:40px}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.sum-box .lab{font-size:12px;color:var(--muted);font-weight:700}
+.sum-box .val{font-size:23px;font-weight:800;margin-top:2px}
+.sum-box.out .val{color:var(--navy)} .sum-box.in .val{color:var(--amber)}
+.breakdown{margin-top:10px}
+.bd-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.bd-row:last-child{border-bottom:none}
+.bd-row b{color:var(--navy)}
+.bd-head{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin:12px 0 2px}
+.bd-head:first-child{margin-top:0}
+button.bd-row{width:100%;background:none;border:none;border-bottom:1px dashed var(--line);text-align:left;font-size:13px;padding:8px 0;align-items:center}
+button.bd-row:last-child{border-bottom:none}
+.bd-person{display:flex;align-items:center;gap:8px;min-width:0}
+.bd-person .avatar{width:30px;height:30px;font-size:13px}
+.bd-person small{display:block;color:var(--muted);font-size:11px}
+.oto-total{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.oto-total .big{font-size:26px;font-weight:800;color:var(--navy)}
+.bills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bill{background:var(--navy-soft);color:var(--navy);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px}
+.bill small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.oto-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.oto-row:last-child{border-bottom:none}
+.oto-row .who{flex:1;min-width:0}
+.oto-row .who b{font-size:14.5px}
+.oto-row .who span{display:block;font-size:12px;color:var(--muted)}
+.check{width:44px;height:44px;border-radius:9px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:16px;color:#fff;flex:none;padding:0}
+.check.on{background:var(--sage);border-color:var(--sage)}
+.done-txt{text-decoration:line-through;color:var(--muted)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;min-height:38px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.filters .full{grid-column:1/-1}
+select,input[type=text],input[type=number],input[type=date],input[type=search],textarea{
+  width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;min-height:46px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+.tx{display:flex;gap:11px;padding:13px 2px;border-bottom:1px dashed var(--line);align-items:flex-start;width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left}
+.tx:last-child{border-bottom:none}
+.tx-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;font-size:17px}
+.tx-ic.out{background:var(--navy-soft)} .tx-ic.in{background:var(--amber-soft)}
+.tx-main{flex:1;min-width:0}
+.tx-title{font-weight:700;font-size:14.5px}
+.tx-meta{font-size:12px;color:var(--muted);margin-top:1px}
+.tx-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.tx-amt{font-weight:800;white-space:nowrap;text-align:right}
+.tx-amt small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.contact-row{display:flex;align-items:center;gap:11px;width:100%;padding:13px 2px;border:none;border-bottom:1px dashed var(--line);background:none;text-align:left}
+.contact-row:last-child{border-bottom:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--sage-soft);color:var(--sage);display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+.contact-row .who{flex:1;min-width:0}
+.contact-row .who b{font-size:15px}
+.contact-row .who span{display:block;font-size:12px;color:var(--muted)}
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tab-h)}
+.tab-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11px;font-weight:700;position:relative}
+.tab-btn svg{width:23px;height:23px}
+.tab-btn.on{color:var(--navy)}
+.tab-btn .dot{position:absolute;top:8px;right:calc(50% - 18px);background:var(--rose);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+#fab{
+  position:fixed;right:max(18px,calc(50% - 302px));bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 18px);z-index:31;
+  width:60px;height:60px;border-radius:50%;border:none;background:var(--navy);color:#fff;font-size:30px;line-height:1;
+  box-shadow:0 8px 22px rgba(47,74,94,.35);display:grid;place-items:center}
+#fab:active{transform:scale(.95)}
+.modal-bg{position:fixed;inset:0;background:rgba(51,65,85,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.modal .hint{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--surface2);padding:5px;border-radius:13px}
+.seg button{border:none;background:none;border-radius:9px;padding:10px 4px;font-weight:700;font-size:13.5px;color:var(--muted);min-height:42px}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:var(--shadow)}
+.seg button:disabled{opacity:.35}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;min-height:52px}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-sage{background:var(--sage);color:#fff}
+.btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn-danger{background:var(--rose-soft);color:var(--rose)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mt{margin-top:12px}
+.detail-amt{font-size:30px;font-weight:800;color:var(--navy);margin:6px 0}
+.kv{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv span{color:var(--muted);flex:none}
+.kv b{text-align:right;word-break:break-all}
+.balance{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.balance div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.balance small{color:var(--muted);font-weight:700;font-size:11.5px;display:block}
+.balance b{font-size:19px}
+.rule-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.rule-row:last-child{border-bottom:none}
+.rule-row label{flex:1;font-weight:700;font-size:14px}
+.rule-row input{width:130px;text-align:right}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.note code{background:var(--surface2);padding:1px 6px;border-radius:6px;font-size:11.5px;word-break:break-all}
+details{margin-top:10px}
+summary{font-weight:700;color:var(--navy);cursor:pointer;padding:8px 0;font-size:14px}
+pre{background:#26323d;color:#dbe7ef;border-radius:12px;padding:12px;overflow-x:auto;font-size:11.5px;line-height:1.6}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(var(--tab-h) + 92px);z-index:60;
+  background:var(--navy);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.view{display:none}.view.on{display:block}
+@media (min-width:641px){.modal{border-radius:22px;margin-bottom:24px}.modal-bg{align-items:center}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>お祝い帳</h1>
+      <div class="sub">お祝い・お返し・お年玉を夫婦で共有</div>
+    </div>
+    <span class="sync-pill" id="syncPill">この端末のみ</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ホーム -->
+  <section class="view on" id="view-home">
+    <h2 class="sec">要対応 <span class="cnt" id="alertCnt">0</span></h2>
+    <div class="card" id="alertCard"></div>
+
+    <h2 class="sec"><span id="sumYear"></span>年の贈り合い</h2>
+    <div class="sum-grid">
+      <div class="sum-box out"><div class="lab">贈った合計</div><div class="val" id="sumOut">¥0</div></div>
+      <div class="sum-box in"><div class="lab">いただいた合計</div><div class="val" id="sumIn">¥0</div></div>
+    </div>
+    <div class="card breakdown" id="breakdown"></div>
+
+    <h2 class="sec">お年玉の準備 <span class="badge b-side" id="otoYearLab"></span></h2>
+    <div class="card" id="otoCard"></div>
+  </section>
+
+  <!-- 履歴 -->
+  <section class="view" id="view-history">
+    <h2 class="sec">履歴</h2>
+    <div class="chips" id="sideChips"></div>
+    <div class="filters">
+      <input type="search" id="fKeyword" class="full" placeholder="キーワード検索（相手・イベント・メモ）">
+      <select id="fYear"></select>
+      <select id="fCategory"></select>
+      <label class="chip" style="display:flex;align-items:center;gap:7px;justify-content:center">
+        <input type="checkbox" id="fNeedOnly" style="width:18px;height:18px"> お返し待ちのみ
+      </label>
+      <select id="fType">
+        <option value="">贈った・いただいた すべて</option>
+        <option value="GIFT_OUT">贈った</option>
+        <option value="GIFT_IN">いただいた</option>
+      </select>
+    </div>
+    <div class="card" id="txList"></div>
+  </section>
+
+  <!-- 名簿 -->
+  <section class="view" id="view-contacts">
+    <h2 class="sec">名簿</h2>
+    <div class="chips" id="contactChips"></div>
+    <input type="search" id="cKeyword" placeholder="名前・世帯・関係で検索" style="margin-bottom:10px">
+    <div class="card" id="contactList"></div>
+    <button class="btn btn-ghost mt" id="addContactBtn">＋ 人物を追加</button>
+  </section>
+
+  <!-- 設定 -->
+  <section class="view" id="view-settings">
+    <h2 class="sec">お年玉の金額ルール</h2>
+    <div class="card">
+      <div id="rulesBox"></div>
+      <p class="note">変更するとホームのお年玉シミュレーターに即時反映されます。学年は生年からの概算です（誕生日・早生まれで前後します）。</p>
+    </div>
+
+    <h2 class="sec">夫婦共有（ログインなし）</h2>
+    <div class="card">
+      <p class="note" id="shareStatus"></p>
+      <div id="shareSetup">
+        <div class="field"><label>Firebase設定（firebaseConfig のJSON）</label>
+          <textarea id="fbConfig" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea></div>
+        <div class="field"><label>世帯コード（空欄なら自動生成。相手と同じコードで共有）</label>
+          <input type="text" id="householdCode" placeholder="自動生成されます" autocomplete="off"></div>
+        <button class="btn btn-sage" id="connectBtn">共有を開始する</button>
+        <p class="note mt">初回だけ無料のFirebaseプロジェクト作成が必要です（手順は下の「共有のセットアップ手順」）。ログイン画面はありません。共有リンクを知っている人だけが同じデータを見られます。リンクは鍵と同じ扱いにしてください。</p>
+      </div>
+      <div class="field"><label>共有リンクを貼り付けて参加（相手から受け取った場合）</label>
+        <input type="text" id="joinLink" placeholder="https://…#share=…" autocomplete="off"></div>
+      <button class="btn btn-ghost" id="joinBtn">リンクで参加する</button>
+      <div id="shareActive" style="display:none">
+        <button class="btn btn-primary" id="copyShareLinkBtn">共有リンクをコピー（相手に送る）</button>
+        <button class="btn btn-ghost mt" id="disconnectBtn">この端末の共有を解除</button>
+      </div>
+      <details>
+        <summary>共有のセットアップ手順（無料・約5分）</summary>
+        <p class="note">
+          1. <code>console.firebase.google.com</code> でプロジェクトを作成（無料Sparkプラン）<br>
+          2. 「Firestore Database」を作成（本番モード）<br>
+          3. 「Authentication」→ ログイン方法 →「匿名」を有効化<br>
+          4. プロジェクト設定 → マイアプリ → ウェブアプリを追加し、<code>firebaseConfig</code> をコピーして上の欄に貼る<br>
+          5. Firestoreの「ルール」に下のルールを貼って公開<br>
+          6. 「共有を開始する」→ 共有リンクを相手のスマホで開く。両方ホーム画面に追加すればアプリとして使えます
+        </p>
+        <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 世帯コード（推測不能なランダムID）を知る人だけが
+    // そのドキュメントを読み書きできる。ログイン画面なし。
+    match /households/{householdId} {
+      allow get, create, update:
+        if request.auth != null
+        &amp;&amp; householdId.size() &gt;= 24;
+      allow list, delete: if false;
+    }
+  }
+}</pre>
+        <p class="note">Googleログインで夫婦2人のメールだけに絞る版のルールは、同梱のREADME.mdにあります。</p>
+      </details>
+    </div>
+
+    <h2 class="sec">データ</h2>
+    <div class="card">
+      <button class="btn btn-ghost" id="installBtn" style="display:none">ホーム画面に追加（インストール）</button>
+      <p class="note" id="iosInstallNote" style="display:none">iPhoneでは、Safariの共有ボタン →「ホーム画面に追加」でアプリとして使えます。</p>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="exportJsonBtn">JSON書き出し</button>
+        <button class="btn btn-ghost" id="exportCsvBtn">CSV書き出し</button>
+      </div>
+      <button class="btn btn-ghost mt" id="importBtn">JSONを読み込む（復元・移行）</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <button class="btn btn-danger mt" id="resetBtn">初期サンプルデータに戻す</button>
+      <button class="btn btn-danger mt" id="clearBtn">全データを空にする</button>
+      <p class="note mt">書き出したJSONはバックアップになります。機種変更時は新しい端末で読み込んでください。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs"><div class="tabs-in" id="tabBar"></div></nav>
+<button id="fab" aria-label="新規履歴を登録">＋</button>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   お祝い帳 PWA
+   データ層は Repository パターン:
+   - LocalRepository  : localStorage（既定・即動作）
+   - FirebaseRepository: Firestore + 匿名認証（ログイン画面なし共有）
+   どちらも同じ state 形状 {contacts, transactions, otoshidama_rules, prepared}
+   を読み書きするので、将来 Google Auth 版へもそのまま移行できる。
+   ============================================================ */
+const LS_KEY = "okaeshi-cho-v1";
+const LS_SHARE_KEY = "okaeshi-cho-share-v1";
+const CATEGORIES = ["お祝い","お返し","お年玉","香典・お見舞い","その他"];
+const SIDES = ["夫側","妻側","共通"];
+const HANDLERS = ["夫","妻","共通"];
+const STATUS = { DONE:"完了", IN_PROGRESS:"手配中", NEED_RETURN:"お返し待ち" };
+const RULE_DEFS = [
+  ["preschool","未就学児"],["elem_low","小学校低学年"],["elem_high","小学校高学年"],
+  ["junior_high","中学生"],["high_school","高校生"],["adult","大学生以上"]
+];
+const yen = n => "¥" + Number(n||0).toLocaleString("ja-JP");
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const curYear = () => new Date().getFullYear();
+
+function sampleState(){
+  const y = curYear();
+  const contacts = [
+    {id:"c1",name:"山田 太郎",relationship:"兄",household_id:"山田家",side:"夫側",birth_year:null,address_memo:"東京都世田谷区…（サンプル）",notes:""},
+    {id:"c2",name:"山田 葵",relationship:"姪",household_id:"山田家",side:"夫側",birth_year:y-8,address_memo:"",notes:""},
+    {id:"c3",name:"山田 湊",relationship:"甥",household_id:"山田家",side:"夫側",birth_year:y-13,address_memo:"",notes:""},
+    {id:"c4",name:"佐藤 花",relationship:"妹",household_id:"佐藤家",side:"妻側",birth_year:null,address_memo:"神奈川県横浜市…（サンプル）",notes:""},
+    {id:"c5",name:"佐藤 凛",relationship:"姪",household_id:"佐藤家",side:"妻側",birth_year:y-5,address_memo:"",notes:""},
+    {id:"c6",name:"佐藤 悠真",relationship:"甥",household_id:"佐藤家",side:"妻側",birth_year:y-16,address_memo:"",notes:""},
+    {id:"c7",name:"高橋 健一",relationship:"友人",household_id:"高橋家",side:"共通",birth_year:null,address_memo:"",notes:"大学の同級生"},
+    {id:"c8",name:"鈴木 美咲",relationship:"職場",household_id:"",side:"共通",birth_year:null,address_memo:"",notes:""}
+  ];
+  const transactions = [
+    {id:"t1",date:y+"-11-02",type:"GIFT_IN",category:"お祝い",event_name:"出産祝い",contact_id:"c1",amount:30000,item_detail:"現金・手渡し",related_transaction_id:null,status:"NEED_RETURN",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
+    {id:"t2",date:y+"-11-20",type:"GIFT_IN",category:"お祝い",event_name:"出産祝い",contact_id:"c4",amount:20000,item_detail:"ベビー用品セット（概算）",related_transaction_id:null,status:"NEED_RETURN",handled_by:"妻",noshi_memo:"",updated_at:todayStr()},
+    {id:"t3",date:y+"-12-01",type:"GIFT_OUT",category:"お祝い",event_name:"結婚祝い",contact_id:"c7",amount:30000,item_detail:"ご祝儀袋・郵送手配中",related_transaction_id:null,status:"IN_PROGRESS",handled_by:"共通",noshi_memo:"寿",updated_at:todayStr()},
+    {id:"t4",date:y+"-01-01",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c2",amount:3000,item_detail:"ポチ袋・手渡し",related_transaction_id:null,status:"DONE",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
+    {id:"t5",date:y+"-01-01",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c3",amount:5000,item_detail:"ポチ袋・手渡し",related_transaction_id:null,status:"DONE",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
+    {id:"t6",date:y+"-01-03",type:"GIFT_OUT",category:"お年玉",event_name:y+"年お年玉",contact_id:"c5",amount:1000,item_detail:"ポチ袋・手渡し",related_transaction_id:null,status:"DONE",handled_by:"妻",noshi_memo:"",updated_at:todayStr()},
+    {id:"t7",date:y+"-06-15",type:"GIFT_OUT",category:"お祝い",event_name:"新築祝い",contact_id:"c8",amount:10000,item_detail:"商品券",related_transaction_id:null,status:"DONE",handled_by:"妻",noshi_memo:"御新築御祝",updated_at:todayStr()},
+    {id:"t8",date:(y-1)+"-12-25",type:"GIFT_IN",category:"その他",event_name:"お歳暮",contact_id:"c7",amount:5000,item_detail:"食品ギフト（概算）",related_transaction_id:null,status:"DONE",handled_by:"共通",noshi_memo:"御歳暮",updated_at:todayStr()}
+  ];
+  return {
+    contacts, transactions,
+    otoshidama_rules:{preschool:1000,elem_low:3000,elem_high:5000,junior_high:5000,high_school:10000,adult:10000},
+    prepared:{}
+  };
+}
+
+/* ---------- Repository ---------- */
+const LocalRepository = {
+  load(){
+    try{ const raw = localStorage.getItem(LS_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+    const s = sampleState(); this.save(s); return s;
+  },
+  save(state){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+};
+
+let state = LocalRepository.load();
+let share = null;           // {config, householdId}
+let fb = null;              // {db, docRef, unsub}
+let applyingRemote = false;
+let lastSynced = null;      // Firestore側と一致しているはずの状態（差分計算用）
+const LS_PENDING_KEY = "okaeshi-cho-pending-v1";
+
+// Firestoreには state 全体ではなく、変更した記録だけをID別に書く。
+// これで「オフライン中の入力が相手の追加分を消す」事故を防ぐ。
+function stateToDoc(st){
+  const toMap = arr => Object.fromEntries(arr.map(r=>[r.id, r]));
+  return { contacts: toMap(st.contacts), transactions: toMap(st.transactions),
+           otoshidama_rules: st.otoshidama_rules, prepared: st.prepared,
+           updated_at: new Date().toISOString() };
+}
+function docToState(data){
+  if(!data) return null;
+  if(data.state) return normalize(data.state);            // 旧形式
+  return normalize({
+    contacts: Object.values(data.contacts || {}),
+    transactions: Object.values(data.transactions || {}),
+    otoshidama_rules: data.otoshidama_rules,
+    prepared: data.prepared
+  });
+}
+function diffUpdates(prev, next){
+  const updates = {};
+  for(const kind of ["contacts","transactions"]){
+    const prevMap = new Map((prev?.[kind]||[]).map(r=>[r.id, JSON.stringify(r)]));
+    const nextIds = new Set();
+    for(const rec of next[kind]){
+      nextIds.add(rec.id);
+      if(prevMap.get(rec.id) !== JSON.stringify(rec)) updates[kind+"."+rec.id] = rec;
+    }
+    for(const id of prevMap.keys()){
+      if(!nextIds.has(id)) updates[kind+"."+id] = firebase.firestore.FieldValue.delete();
+    }
+  }
+  if(JSON.stringify(prev?.otoshidama_rules) !== JSON.stringify(next.otoshidama_rules))
+    updates.otoshidama_rules = next.otoshidama_rules;
+  if(JSON.stringify(prev?.prepared) !== JSON.stringify(next.prepared))
+    updates.prepared = next.prepared;
+  return updates;
+}
+function pushToFirestore(){
+  if(!fb) return;
+  const updates = diffUpdates(lastSynced, state);
+  if(!Object.keys(updates).length) return;
+  updates.updated_at = new Date().toISOString();
+  const snapshot = JSON.parse(JSON.stringify(state));
+  fb.docRef.update(updates)
+    .then(()=>{ lastSynced = snapshot; localStorage.removeItem(LS_PENDING_KEY); })
+    .catch(err=>{
+      if(err.code === "not-found"){
+        fb.docRef.set(stateToDoc(state))
+          .then(()=>{ lastSynced = snapshot; localStorage.removeItem(LS_PENDING_KEY); })
+          .catch(e=>toast("共有への保存に失敗: " + e.message));
+      } else {
+        localStorage.setItem(LS_PENDING_KEY, "1");
+        toast("共有への保存に失敗（次回接続時に送ります）: " + err.message);
+      }
+    });
+}
+function persist(){
+  LocalRepository.save(state);
+  if(applyingRemote) return;
+  if(fb) pushToFirestore();
+  else if(localStorage.getItem(LS_SHARE_KEY)) localStorage.setItem(LS_PENDING_KEY, "1");
+}
+function setState(next, fromRemote){
+  state = normalize(next);
+  applyingRemote = !!fromRemote;
+  if(fromRemote) lastSynced = JSON.parse(JSON.stringify(state));
+  persist(); applyingRemote = false;
+  renderAll();
+}
+function normalize(s){
+  const base = sampleState();
+  const contacts = (Array.isArray(s?.contacts) ? s.contacts : [])
+    .filter(c=>c && c.id && c.name)
+    .map(c=>({ relationship:"", household_id:"", side:"共通", birth_year:null,
+               early_birth:false, address_memo:"", notes:"", ...c }));
+  const transactions = (Array.isArray(s?.transactions) ? s.transactions : [])
+    .filter(t=>t && t.id && t.date && t.contact_id)
+    .map(t=>({ type:"GIFT_OUT", category:"その他", event_name:"", amount:0,
+               item_detail:"", related_transaction_id:null, status:"DONE",
+               handled_by:"共通", noshi_memo:"", updated_at:"", ...t,
+               amount: Number(t.amount)||0 }));
+  return {
+    contacts, transactions,
+    otoshidama_rules: Object.assign({}, base.otoshidama_rules, s?.otoshidama_rules || {}),
+    prepared: (s && typeof s.prepared === "object" && s.prepared) || {}
+  };
+}
+function mergeStates(local, remote){
+  const union = (a,b)=>{
+    const m = new Map(b.map(r=>[r.id,r]));
+    a.forEach(r=>m.set(r.id,r));   // この端末の未送信分を優先
+    return [...m.values()];
+  };
+  return normalize({
+    contacts: union(local.contacts, remote.contacts),
+    transactions: union(local.transactions, remote.transactions),
+    otoshidama_rules: local.otoshidama_rules,
+    prepared: Object.assign({}, remote.prepared, local.prepared)
+  });
+}
+
+/* ---------- 学年・お年玉 ---------- */
+// 生年のみから概算。日本の学年は4/1基準のため±1年ずれる場合がある。
+// 年度（4月始まり）で学年を出す。month は基準月（お年玉は1月、名簿は今日）。
+// early=true は早生まれ（1〜3月生まれ）で、同じ生年でも1学年上になる。
+function schoolStage(birthYear, year, month, early){
+  if(!birthYear) return null;
+  const fy = (month || 1) >= 4 ? year : year - 1;
+  const grade = fy - birthYear - 6 + (early ? 1 : 0);
+  const age = year - birthYear;             // その年に迎える年齢
+  if(grade <= 0)  return {key:"preschool",  label:"未就学児", age, grade};
+  if(grade <= 3)  return {key:"elem_low",   label:"小学"+grade+"年生", age, grade};
+  if(grade <= 6)  return {key:"elem_high",  label:"小学"+grade+"年生", age, grade};
+  if(grade <= 9)  return {key:"junior_high",label:"中学"+(grade-6)+"年生", age, grade};
+  if(grade <= 12) return {key:"high_school",label:"高校"+(grade-9)+"年生", age, grade};
+  return {key:"adult", label:"大学生以上", age, grade};
+}
+function recommended(contact, year, month){
+  const st = schoolStage(contact.birth_year, year, month || 1, contact.early_birth);
+  if(!st) return null;
+  return { stage: st, amount: Number(state.otoshidama_rules[st.key] || 0) };
+}
+function billBreakdown(amounts){
+  const n = {10000:0, 5000:0, 1000:0};
+  let remainder = 0;
+  for(let a of amounts){
+    for(const v of [10000,5000,1000]){ n[v] += Math.floor(a/v); a %= v; }
+    remainder += a;
+  }
+  return { total: amounts.reduce((a,b)=>a+b,0),
+           bills: [10000,5000,1000].map(v=>({v, n:n[v]})), remainder };
+}
+
+/* ---------- 共通UI ---------- */
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+const contactById = id => state.contacts.find(c=>c.id===id);
+const contactName = id => contactById(id)?.name || "（削除された相手）";
+function statusBadge(s){
+  const cls = s==="NEED_RETURN" ? "b-need" : s==="IN_PROGRESS" ? "b-prog" : "b-done";
+  return `<span class="badge ${cls}">${STATUS[s]||s}</span>`;
+}
+function handlerBadge(h){
+  const cls = h==="夫" ? "b-husband" : h==="妻" ? "b-wife" : "b-both";
+  return `<span class="badge ${cls}">担当 ${esc(h)}</span>`;
+}
+function sideBadge(side){ return `<span class="badge b-side">${esc(side)}</span>`; }
+function elapsedLabel(t){
+  if(t.status!=="NEED_RETURN") return "";
+  const days = Math.floor((Date.now() - new Date(t.date+"T00:00:00")) / 86400000);
+  if(!(days>=0)) return "";
+  return `・<span class="${days>21?"late":""}">受け取って${days}日</span>`;
+}
+function fmtDate(d){
+  if(!d) return "";
+  const [y,m,dd] = d.split("-").map(Number);
+  return y+"年"+m+"月"+dd+"日";
+}
+
+/* ---------- タブ ---------- */
+const TABS = [
+  ["home","ホーム",'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>'],
+  ["history","履歴",'<path d="M4 6h16M4 12h16M4 18h10"/>'],
+  ["contacts","名簿",'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.4c1.6.7 2.7 2.2 3 4.6"/>'],
+  ["settings","設定",'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>']
+];
+let currentTab = "home";
+function renderTabs(){
+  const need = state.transactions.filter(t=>t.status==="NEED_RETURN").length;
+  $("tabBar").innerHTML = TABS.map(([key,label,paths])=>`
+    <button class="tab-btn ${currentTab===key?"on":""}" data-tab="${key}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>
+      ${label}${key==="home"&&need?`<span class="dot">${need}</span>`:""}
+    </button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+}
+function switchTab(key){
+  currentTab = key;
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  $("view-"+key).classList.add("on");
+  window.scrollTo({top:0});
+  renderTabs();
+}
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  const alerts = state.transactions
+    .filter(t=>t.status==="NEED_RETURN"||t.status==="IN_PROGRESS")
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  $("alertCnt").textContent = alerts.length;
+  $("alertCnt").classList.toggle("zero", alerts.length===0);
+  $("alertCard").innerHTML = alerts.length ? alerts.map(t=>`
+    <div class="alert-item">
+      <div class="alert-main">
+        <div class="alert-title">${esc(contactName(t.contact_id))}｜${esc(t.event_name||t.category)}</div>
+        <div class="alert-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_detail?"・"+esc(t.item_detail):""}${elapsedLabel(t)}</div>
+        <div class="tx-badges">${statusBadge(t.status)}${handlerBadge(t.handled_by)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="alert-amt">${yen(t.amount)}</div>
+        <button class="status-btn" data-advance="${t.id}">${t.status==="NEED_RETURN"?"お返しを登録":"完了にする"}</button>
+      </div>
+    </div>`).join("")
+    : `<div class="empty">お返し待ち・手配中はありません。安心です。</div>`;
+  document.querySelectorAll("[data-advance]").forEach(b=>b.onclick=()=>{
+    const t = state.transactions.find(x=>x.id===b.dataset.advance);
+    if(!t) return;
+    if(t.status==="NEED_RETURN") openReturnForm(t);
+    else { t.status="DONE"; t.updated_at=todayStr(); persist(); renderAll(); toast("完了にしました"); }
+  });
+
+  // 今年の贈り合い
+  $("sumYear").textContent = curYear();
+  const yearTx = state.transactions.filter(t=>String(t.date).startsWith(String(curYear())));
+  const sum = arr => arr.reduce((a,t)=>a+Number(t.amount||0),0);
+  $("sumOut").textContent = yen(sum(yearTx.filter(t=>t.type==="GIFT_OUT")));
+  $("sumIn").textContent  = yen(sum(yearTx.filter(t=>t.type==="GIFT_IN")));
+  if(!yearTx.length){
+    $("breakdown").innerHTML = `<div class="empty">今年の記録はまだありません</div>`;
+  } else {
+    // 人物別
+    const perPerson = new Map();
+    yearTx.forEach(t=>{
+      const p = perPerson.get(t.contact_id) || {out:0, inn:0, cnt:0};
+      if(t.type==="GIFT_OUT") p.out += Number(t.amount||0); else p.inn += Number(t.amount||0);
+      p.cnt++;
+      perPerson.set(t.contact_id, p);
+    });
+    const personRows = [...perPerson.entries()]
+      .sort((a,b)=>(b[1].out+b[1].inn)-(a[1].out+a[1].inn))
+      .map(([cid,p])=>{
+        const c = contactById(cid);
+        return `<button class="bd-row" data-person="${cid}">
+          <span class="bd-person"><span class="avatar">${esc((c?.name||"?").slice(0,1))}</span>
+            <span><b style="color:var(--ink)">${esc(c?.name||"（削除された相手）")}</b>
+            <small>${esc([c?.relationship,c?.household_id,c?.side].filter(Boolean).join("・"))}・${p.cnt}件</small></span></span>
+          <span style="text-align:right;white-space:nowrap">贈 <b>${yen(p.out)}</b><br>受 <b>${yen(p.inn)}</b></span>
+        </button>`;
+      }).join("");
+    // カテゴリ別・区分別
+    const catRows = CATEGORIES.map(cat=>{
+      const o = sum(yearTx.filter(t=>t.category===cat&&t.type==="GIFT_OUT"));
+      const i = sum(yearTx.filter(t=>t.category===cat&&t.type==="GIFT_IN"));
+      return (o||i) ? `<div class="bd-row"><span>${cat}</span><span>贈 <b>${yen(o)}</b> ／ 受 <b>${yen(i)}</b></span></div>` : "";
+    }).join("");
+    const sideRows = SIDES.map(side=>{
+      const ids = new Set(state.contacts.filter(c=>c.side===side).map(c=>c.id));
+      const o = sum(yearTx.filter(t=>ids.has(t.contact_id)&&t.type==="GIFT_OUT"));
+      const i = sum(yearTx.filter(t=>ids.has(t.contact_id)&&t.type==="GIFT_IN"));
+      return (o||i) ? `<div class="bd-row"><span>${side}</span><span>贈 <b>${yen(o)}</b> ／ 受 <b>${yen(i)}</b></span></div>` : "";
+    }).join("");
+    $("breakdown").innerHTML =
+      `<div class="bd-head">人物別</div>${personRows}` +
+      `<div class="bd-head">カテゴリ別</div>${catRows}` +
+      `<div class="bd-head">夫側・妻側・共通</div>${sideRows}`;
+    document.querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>openContactDetail(b.dataset.person));
+  }
+
+  renderOtoshidama();
+}
+
+function renderOtoshidama(){
+  const targetYear = (new Date().getMonth() >= 10) ? curYear() + 1 : curYear(); // 11月以降は翌年分を準備
+  $("otoYearLab").textContent = targetYear + "年分";
+  const kids = state.contacts
+    .filter(c=>c.birth_year)
+    .map(c=>({c, rec: recommended(c, targetYear)}))
+    .filter(x=>x.rec && x.rec.stage.grade <= 16)
+    .sort((a,b)=>b.rec.stage.age-a.rec.stage.age);
+  if(!kids.length){
+    $("otoCard").innerHTML = `<div class="empty">名簿で子どもの「生年」を登録すると、<br>推奨金額と新札の枚数を自動計算します。</div>`;
+    return;
+  }
+  const {total,bills,remainder} = billBreakdown(kids.map(k=>k.rec.amount));
+  const prepared = state.prepared[targetYear] || {};
+  const doneCnt = kids.filter(k=>prepared[k.c.id]).length;
+  $("otoCard").innerHTML = `
+    <div class="oto-total"><span class="note">${kids.length}人分・ポチ袋 ${kids.length}枚</span><span class="big">${yen(total)}</span></div>
+    <div class="bills">
+      ${bills.filter(b=>b.n>0).map(b=>`<div class="bill"><small>新札</small>${b.v.toLocaleString()}円 × ${b.n}枚</div>`).join("")}
+      ${remainder?`<div class="bill"><small>端数</small>${yen(remainder)}</div>`:""}
+      <div class="bill" style="background:var(--sage-soft);color:var(--sage)"><small>準備</small>${doneCnt} / ${kids.length} 人</div>
+    </div>
+    ${kids.map(({c,rec})=>`
+      <div class="oto-row">
+        <button class="check ${prepared[c.id]?"on":""}" data-prep="${c.id}" aria-label="準備完了">${prepared[c.id]?"✓":""}</button>
+        <div class="who"><b class="${prepared[c.id]?"done-txt":""}">${esc(c.name)}</b>
+          <span>今年${rec.stage.age}歳・${rec.stage.label}・${esc(c.side)}${c.household_id?"・"+esc(c.household_id):""}</span></div>
+        <b>${yen(rec.amount)}</b>
+      </div>`).join("")}
+    <button class="btn btn-sage mt" id="otoRegisterBtn">${targetYear}年お年玉をまとめて履歴に登録</button>`;
+  document.querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>{
+    state.prepared[targetYear] = state.prepared[targetYear] || {};
+    state.prepared[targetYear][b.dataset.prep] = !state.prepared[targetYear][b.dataset.prep];
+    persist(); renderOtoshidama();
+  });
+  $("otoRegisterBtn").onclick = ()=>{
+    const registered = new Set(state.transactions
+      .filter(t=>t.category==="お年玉" && t.event_name===targetYear+"年お年玉")
+      .map(t=>t.contact_id));
+    const targets = kids.filter(({c})=>!registered.has(c.id));
+    if(!targets.length){ toast(targetYear+"年お年玉は全員分登録済みです"); return; }
+    const status = todayStr() < targetYear+"-01-01" ? "IN_PROGRESS" : "DONE";
+    targets.forEach(({c,rec})=>{
+      state.transactions.push({
+        id:uid(), date:targetYear+"-01-01", type:"GIFT_OUT", category:"お年玉",
+        event_name:targetYear+"年お年玉", contact_id:c.id, amount:rec.amount,
+        item_detail:"ポチ袋", related_transaction_id:null, status,
+        handled_by:"共通", noshi_memo:"", updated_at:todayStr()
+      });
+    });
+    persist(); renderAll();
+    toast(targets.length+"人分のお年玉を登録しました" + (status==="IN_PROGRESS" ? "（手配中）" : ""));
+  };
+}
+
+/* ---------- 履歴 ---------- */
+let histSide = "すべて";
+function renderHistory(){
+  $("sideChips").innerHTML = ["すべて",...SIDES].map(s=>
+    `<button class="chip ${histSide===s?"on":""}" data-hside="${s}">${s}</button>`).join("");
+  document.querySelectorAll("[data-hside]").forEach(b=>b.onclick=()=>{histSide=b.dataset.hside;renderHistory();});
+
+  const years = [...new Set(state.transactions.map(t=>String(t.date).slice(0,4)))].sort().reverse();
+  const curY = $("fYear").value, curC = $("fCategory").value;
+  $("fYear").innerHTML = `<option value="">すべての年</option>` + years.map(y=>`<option ${y===curY?"selected":""}>${y}</option>`).join("");
+  $("fCategory").innerHTML = `<option value="">すべてのカテゴリ</option>` + CATEGORIES.map(c=>`<option ${c===curC?"selected":""}>${c}</option>`).join("");
+
+  const kw = $("fKeyword").value.trim().toLowerCase();
+  const list = state.transactions
+    .filter(t=>{
+      const c = contactById(t.contact_id);
+      if(histSide!=="すべて" && c?.side!==histSide) return false;
+      if($("fNeedOnly").checked && t.status!=="NEED_RETURN") return false;
+      if($("fYear").value && !String(t.date).startsWith($("fYear").value)) return false;
+      if($("fCategory").value && t.category!==$("fCategory").value) return false;
+      if($("fType").value && t.type!==$("fType").value) return false;
+      if(kw){
+        const hay = [c?.name,c?.household_id,t.event_name,t.category,t.item_detail,t.noshi_memo].join(" ").toLowerCase();
+        if(!hay.includes(kw)) return false;
+      }
+      return true;
+    })
+    .sort((a,b)=>b.date.localeCompare(a.date) || String(b.updated_at).localeCompare(String(a.updated_at)));
+
+  $("txList").innerHTML = list.length ? list.map(t=>{
+    const c = contactById(t.contact_id);
+    return `<button class="tx" data-tx="${t.id}">
+      <div class="tx-ic ${t.type==="GIFT_OUT"?"out":"in"}">${t.type==="GIFT_OUT"?"🎁":"💐"}</div>
+      <div class="tx-main">
+        <div class="tx-title">${esc(contactName(t.contact_id))}｜${esc(t.event_name||t.category)}</div>
+        <div class="tx-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_detail?"・"+esc(t.item_detail):""}</div>
+        <div class="tx-badges">
+          <span class="badge ${t.type==="GIFT_OUT"?"b-out":"b-in"}">${t.type==="GIFT_OUT"?"贈った":"いただいた"}</span>
+          ${c?sideBadge(c.side):""}${handlerBadge(t.handled_by)}${statusBadge(t.status)}
+        </div>
+      </div>
+      <div class="tx-amt">${yen(t.amount)}</div>
+    </button>`;
+  }).join("") : `<div class="empty">該当する履歴がありません</div>`;
+  document.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>openTxDetail(b.dataset.tx));
+}
+
+/* ---------- 名簿 ---------- */
+let contactSide = "すべて";
+function renderContacts(){
+  $("contactChips").innerHTML = ["すべて",...SIDES].map(s=>
+    `<button class="chip ${contactSide===s?"on":""}" data-cside="${s}">${s}</button>`).join("");
+  document.querySelectorAll("[data-cside]").forEach(b=>b.onclick=()=>{contactSide=b.dataset.cside;renderContacts();});
+  const kw = $("cKeyword").value.trim().toLowerCase();
+  const list = state.contacts
+    .filter(c=>(contactSide==="すべて"||c.side===contactSide) &&
+      (!kw || [c.name,c.household_id,c.relationship].join(" ").toLowerCase().includes(kw)))
+    .sort((a,b)=>(a.household_id||"").localeCompare(b.household_id||"","ja") || a.name.localeCompare(b.name,"ja"));
+  $("contactList").innerHTML = list.length ? list.map(c=>{
+    const rec = recommended(c, curYear(), new Date().getMonth()+1);
+    return `<button class="contact-row" data-contact="${c.id}">
+      <div class="avatar">${esc(c.name.slice(0,1))}</div>
+      <div class="who"><b>${esc(c.name)}</b>
+        <span>${esc([c.relationship,c.household_id].filter(Boolean).join("・"))}${rec?"・"+"今年"+rec.stage.age+"歳 "+rec.stage.label:""}</span></div>
+      ${sideBadge(c.side)}
+    </button>`;
+  }).join("") : `<div class="empty">該当する人物がいません</div>`;
+  document.querySelectorAll("[data-contact]").forEach(b=>b.onclick=()=>openContactDetail(b.dataset.contact));
+}
+
+/* ---------- モーダル基盤 ---------- */
+let modalDismissable = false, modalPushed = false;
+function openModal(html, dismissable){
+  $("modalBox").innerHTML = html;
+  $("modalBg").classList.add("open");
+  $("modalBox").scrollTop = 0;
+  modalDismissable = !!dismissable;
+  if(!modalPushed){ history.pushState({modal:true}, ""); modalPushed = true; }
+}
+function closeModal(fromPop){
+  $("modalBg").classList.remove("open");
+  if(modalPushed && !fromPop){ modalPushed = false; history.back(); }
+  else modalPushed = false;
+}
+window.addEventListener("popstate", ()=>{
+  if($("modalBg").classList.contains("open")) closeModal(true);
+});
+$("modalBg").addEventListener("click", e=>{
+  if(e.target===$("modalBg") && modalDismissable) closeModal();
+});
+function segHTML(name, options, value){
+  return `<div class="seg" data-seg="${name}">` + options.map(([v,l])=>
+    `<button type="button" data-val="${v}" class="${v===value?"on":""}">${l}</button>`).join("") + `</div>`;
+}
+function bindSegs(root){
+  root.querySelectorAll("[data-seg]").forEach(seg=>{
+    seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+    });
+  });
+}
+const segVal = (root,name) => root.querySelector(`[data-seg="${name}"] button.on`)?.dataset.val;
+
+/* ---------- 履歴の詳細・登録 ---------- */
+function openTxDetail(id){
+  const t = state.transactions.find(x=>x.id===id); if(!t) return;
+  const c = contactById(t.contact_id);
+  const related = t.related_transaction_id ? state.transactions.find(x=>x.id===t.related_transaction_id) : null;
+  const returns = state.transactions.filter(x=>x.related_transaction_id===t.id);
+  openModal(`
+    <h3>${esc(t.event_name||t.category)}</h3>
+    <div class="hint">${esc(contactName(t.contact_id))}（${esc(c?.relationship||"")}・${esc(c?.side||"")}）</div>
+    <div class="detail-amt">${yen(t.amount)}</div>
+    <div class="tx-badges" style="margin-bottom:8px">
+      <span class="badge ${t.type==="GIFT_OUT"?"b-out":"b-in"}">${t.type==="GIFT_OUT"?"贈った":"いただいた"}</span>
+      ${statusBadge(t.status)}${handlerBadge(t.handled_by)}
+    </div>
+    <div class="kv"><span>日付</span><b>${fmtDate(t.date)}</b></div>
+    <div class="kv"><span>カテゴリ</span><b>${esc(t.category)}</b></div>
+    ${t.item_detail?`<div class="kv"><span>品物・渡し方</span><b>${esc(t.item_detail)}</b></div>`:""}
+    ${t.noshi_memo?`<div class="kv"><span>のし表書き</span><b>${esc(t.noshi_memo)}</b></div>`:""}
+    ${related?`<div class="kv"><span>元のお祝い</span><b>${esc(related.event_name)} ${yen(related.amount)}（${fmtDate(related.date)}）</b></div>`:""}
+    ${returns.length?`<div class="kv"><span>お返し済み</span><b>${returns.map(r=>esc(r.event_name)+" "+yen(r.amount)).join("、")}</b></div>`:""}
+    ${t.type==="GIFT_IN" && t.status==="NEED_RETURN"
+      ? `<button class="btn btn-sage mt" id="mReturn">このお祝いへのお返しを登録する（目安 半返し ${yen(Math.max(500, Math.round(t.amount/2/500)*500))}）</button>` : ""}
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="mEdit">編集</button>
+      <button class="btn btn-danger" id="mDelete">削除</button>
+    </div>
+    <button class="btn btn-ghost mt" id="mClose">閉じる</button>`, true);
+  $("mClose").onclick = closeModal;
+  $("mEdit").onclick = ()=>openTxForm(t);
+  $("mDelete").onclick = ()=>{
+    if(!confirm("この履歴を削除しますか？")) return;
+    state.transactions = state.transactions.filter(x=>x.id!==t.id);
+    if(t.related_transaction_id &&
+       !state.transactions.some(x=>x.related_transaction_id===t.related_transaction_id)){
+      const src = state.transactions.find(x=>x.id===t.related_transaction_id);
+      if(src && src.status==="DONE"){ src.status="NEED_RETURN"; src.updated_at=todayStr(); }
+    }
+    persist(); closeModal(); renderAll(); toast("削除しました");
+  };
+  const rb = $("mReturn"); if(rb) rb.onclick = ()=>openReturnForm(t);
+}
+
+const RETURN_NAMES = {"出産祝い":"出産内祝い","結婚祝い":"結婚内祝い","新築祝い":"新築内祝い",
+  "香典":"香典返し","お見舞い":"快気祝い","入学祝い":"入学内祝い","七五三":"七五三内祝い"};
+function openReturnForm(source){
+  openTxForm(null, {
+    type:"GIFT_OUT", category:"お返し",
+    event_name: RETURN_NAMES[source.event_name] || (source.event_name||"お祝い")+"のお返し",
+    contact_id:source.contact_id,
+    amount: Math.max(500, Math.round(source.amount/2/500)*500),
+    related_transaction_id: source.id,
+    status:"IN_PROGRESS", handled_by: source.handled_by,
+    hint:`元のお祝い ${yen(source.amount)} の半返しを目安に自動入力しました。登録すると元のお祝いは「完了」になります。`
+  });
+}
+
+function openTxForm(existing, preset){
+  const t = Object.assign({
+    id:null, date:todayStr(), type:"GIFT_OUT", category:"お祝い", event_name:"",
+    contact_id: "", amount:"", item_detail:"",
+    related_transaction_id:null, status:"DONE", handled_by:"共通", noshi_memo:""
+  }, existing || {}, preset || {});
+  if(!state.contacts.length){ toast("先に名簿へ人物を追加してください"); switchTab("contacts"); return; }
+  openModal(`
+    <h3>${existing?"履歴を編集":"履歴を登録"}</h3>
+    <div class="hint">${esc(preset?.hint || "贈った／いただいたを記録します。")}</div>
+    <div class="field"><label>区分</label>${segHTML("type",[["GIFT_OUT","贈った"],["GIFT_IN","いただいた"]],t.type)}</div>
+    <div class="grid2">
+      <div class="field"><label>日付</label><input type="date" id="fDate" value="${esc(t.date)}"></div>
+      <div class="field"><label>カテゴリ</label><select id="fCat">${CATEGORIES.map(c=>`<option ${c===t.category?"selected":""}>${c}</option>`).join("")}</select></div>
+    </div>
+    <div class="field"><label>相手</label><select id="fContact">
+      <option value="" ${t.contact_id?"":"selected"}>選んでください</option>
+      ${state.contacts.map(c=>`<option value="${c.id}" ${c.id===t.contact_id?"selected":""}>${esc(c.name)}（${esc(c.side)}${c.household_id?"・"+esc(c.household_id):""}）</option>`).join("")}
+    </select>
+    <button type="button" class="status-btn" id="fNewPerson" style="margin-top:8px">＋ 新しい人を追加</button>
+    <div class="note" id="fLastTx" style="margin-top:6px"></div></div>
+    <div class="grid2">
+      <div class="field"><label>イベント名</label><input type="text" id="fEvent" value="${esc(t.event_name)}" placeholder="出産祝い など"></div>
+      <div class="field"><label>金額（円・品物は概算）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000"></div>
+    </div>
+    <div class="field"><label>状態</label>${segHTML("status",[["DONE","完了"],["IN_PROGRESS","手配中"],["NEED_RETURN","お返し待ち"]],t.status)}</div>
+    <div class="field"><label>担当・支払者</label>${segHTML("handler",HANDLERS.map(h=>[h,h]),t.handled_by)}</div>
+    <div class="field"><label>品物メモ・渡し方</label><input type="text" id="fItem" value="${esc(t.item_detail)}" placeholder="商品券・郵送 など"></div>
+    <div class="field"><label>のしの表書きメモ</label><input type="text" id="fNoshi" value="${esc(t.noshi_memo)}" placeholder="御出産御祝 など"></div>
+    <button class="btn btn-primary" id="fSave">${existing?"保存する":"登録する"}</button>
+    <button class="btn btn-ghost mt" id="fCancel">キャンセル</button>`);
+  bindSegs($("modalBox"));
+  const typeSeg = $("modalBox").querySelector('[data-seg="type"]');
+  const statusSeg = $("modalBox").querySelector('[data-seg="status"]');
+  const handlerSeg = $("modalBox").querySelector('[data-seg="handler"]');
+  const pickSeg = (seg,val)=>seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.val===val));
+  const syncTypeStatus = ()=>{
+    const isIn = segVal($("modalBox"),"type")==="GIFT_IN";
+    const needBtn = statusSeg.querySelector('[data-val="NEED_RETURN"]');
+    needBtn.disabled = !isIn;
+    if(!isIn && segVal($("modalBox"),"status")==="NEED_RETURN") pickSeg(statusSeg,"DONE");
+  };
+  typeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click", ()=>{
+    if(!existing) pickSeg(statusSeg, b.dataset.val==="GIFT_IN" ? "NEED_RETURN" : "DONE");
+    syncTypeStatus();
+  }));
+  syncTypeStatus();
+  const syncContact = ()=>{
+    const c = contactById($("fContact").value);
+    if(c && !existing) pickSeg(handlerSeg, c.side==="夫側" ? "夫" : c.side==="妻側" ? "妻" : "共通");
+    const last = c ? state.transactions.filter(x=>x.contact_id===c.id && x.id!==existing?.id)
+      .sort((a,b)=>b.date.localeCompare(a.date))[0] : null;
+    $("fLastTx").textContent = last
+      ? `前回: ${fmtDate(last.date)} ${last.event_name||last.category} ${yen(last.amount)}（${last.type==="GIFT_OUT"?"贈った":"いただいた"}）` : "";
+  };
+  $("fContact").addEventListener("change", syncContact);
+  syncContact();
+  $("fNewPerson").onclick = ()=>openContactForm(null, (rec)=>openTxForm(existing, Object.assign({}, preset, {contact_id:rec.id})));
+  $("fCancel").onclick = closeModal;
+  $("fSave").onclick = ()=>{
+    const amount = Number($("fAmount").value);
+    if(!$("fContact").value){ toast("相手を選んでください"); return; }
+    if(!$("fDate").value){ toast("日付を入れてください"); return; }
+    if(!existing && t.related_transaction_id &&
+       state.transactions.some(x=>x.related_transaction_id===t.related_transaction_id)){
+      if(!confirm("このお祝いへのお返しは既に登録されています。もう1件登録しますか？（二重手配に注意）")) return;
+    }
+    if(!(amount>=0) || $("fAmount").value===""){ toast("金額を入れてください"); return; }
+    const rec = {
+      id: existing?.id || uid(),
+      date: $("fDate").value,
+      type: segVal($("modalBox"),"type"),
+      category: $("fCat").value,
+      event_name: $("fEvent").value.trim() || $("fCat").value,
+      contact_id: $("fContact").value,
+      amount, item_detail: $("fItem").value.trim(),
+      related_transaction_id: t.related_transaction_id || null,
+      status: segVal($("modalBox"),"status"),
+      handled_by: segVal($("modalBox"),"handler"),
+      noshi_memo: $("fNoshi").value.trim(),
+      updated_at: todayStr()
+    };
+    if(existing){
+      const i = state.transactions.findIndex(x=>x.id===existing.id);
+      if(i<0){
+        if(!confirm("この記録は相手が削除したようです。新しく登録し直しますか？")) return;
+        rec.id = uid(); state.transactions.push(rec);
+      } else state.transactions[i] = rec;
+    } else {
+      state.transactions.push(rec);
+      if(rec.related_transaction_id){
+        const src = state.transactions.find(x=>x.id===rec.related_transaction_id);
+        if(src && src.status==="NEED_RETURN"){ src.status="DONE"; src.updated_at=todayStr(); }
+      }
+    }
+    persist(); closeModal(); renderAll(); toast("保存しました");
+  };
+}
+
+/* ---------- 名簿の詳細・登録 ---------- */
+function openContactDetail(id){
+  const c = contactById(id); if(!c) return;
+  const txs = state.transactions.filter(t=>t.contact_id===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const out = txs.filter(t=>t.type==="GIFT_OUT").reduce((a,t)=>a+Number(t.amount||0),0);
+  const inn = txs.filter(t=>t.type==="GIFT_IN").reduce((a,t)=>a+Number(t.amount||0),0);
+  const rec = recommended(c, curYear(), new Date().getMonth()+1);
+  openModal(`
+    <h3>${esc(c.name)}</h3>
+    <div class="hint">${esc([c.relationship,c.household_id,c.side].filter(Boolean).join("・"))}</div>
+    <div class="balance">
+      <div><small>贈った合計</small><b style="color:var(--navy)">${yen(out)}</b></div>
+      <div><small>いただいた合計</small><b style="color:var(--amber)">${yen(inn)}</b></div>
+    </div>
+    ${rec?`<div class="kv"><span>現在の年齢・学年</span><b>今年${rec.stage.age}歳・${rec.stage.label}</b></div>
+           <div class="kv"><span>お年玉の推奨額</span><b>${yen(rec.amount)}</b></div>`:""}
+    ${c.address_memo?`<div class="kv"><span>配送先メモ</span><b>${esc(c.address_memo)}</b></div>
+      <button class="btn btn-ghost mt" id="cCopyAddr">住所メモをコピー</button>`:""}
+    ${c.notes?`<div class="kv"><span>メモ</span><b>${esc(c.notes)}</b></div>`:""}
+    <h2 class="sec">やり取り履歴（${txs.length}件）</h2>
+    <div class="card">${txs.length ? txs.map(t=>`
+      <button class="tx" data-ctx="${t.id}">
+        <div class="tx-ic ${t.type==="GIFT_OUT"?"out":"in"}">${t.type==="GIFT_OUT"?"🎁":"💐"}</div>
+        <div class="tx-main"><div class="tx-title">${esc(t.event_name||t.category)}</div>
+          <div class="tx-meta">${fmtDate(t.date)}・${esc(t.category)}</div>
+          <div class="tx-badges">${statusBadge(t.status)}${handlerBadge(t.handled_by)}</div></div>
+        <div class="tx-amt">${yen(t.amount)}</div>
+      </button>`).join("") : `<div class="empty">履歴はまだありません</div>`}
+    </div>
+    <button class="btn btn-sage mt" id="cAddTx">この人との記録を追加</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="cEdit">編集</button>
+      <button class="btn btn-danger" id="cDelete">削除</button>
+    </div>
+    <button class="btn btn-ghost mt" id="cClose">閉じる</button>`, true);
+  $("cClose").onclick = closeModal;
+  $("cEdit").onclick = ()=>openContactForm(c);
+  $("cAddTx").onclick = ()=>openTxForm(null, {contact_id:c.id});
+  document.querySelectorAll("[data-ctx]").forEach(b=>b.onclick=()=>openTxDetail(b.dataset.ctx));
+  const cp = $("cCopyAddr");
+  if(cp) cp.onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(c.address_memo); toast("コピーしました"); }
+    catch(e){ toast("コピーできませんでした"); }
+  };
+  $("cDelete").onclick = ()=>{
+    if(txs.length && !confirm("この人物の履歴"+txs.length+"件も一緒に削除されます。よろしいですか？")) return;
+    if(!txs.length && !confirm("この人物を削除しますか？")) return;
+    state.contacts = state.contacts.filter(x=>x.id!==id);
+    state.transactions = state.transactions.filter(x=>x.contact_id!==id);
+    persist(); closeModal(); renderAll(); toast("削除しました");
+  };
+}
+
+function openContactForm(existing, onSaved){
+  const c = Object.assign({id:null,name:"",relationship:"",household_id:"",side:"共通",birth_year:"",address_memo:"",notes:""}, existing||{});
+  openModal(`
+    <h3>${existing?"人物を編集":"人物を追加"}</h3>
+    <div class="hint">子どもの生年を入れると、お年玉の推奨額が自動計算されます。</div>
+    <div class="field"><label>名前</label><input type="text" id="pName" value="${esc(c.name)}" placeholder="山田 太郎"></div>
+    <div class="grid2">
+      <div class="field"><label>関係</label><input type="text" id="pRel" value="${esc(c.relationship)}" placeholder="甥・友人・職場"></div>
+      <div class="field"><label>世帯グループ</label><input type="text" id="pHouse" value="${esc(c.household_id)}" placeholder="山田家"></div>
+    </div>
+    <div class="field"><label>区分</label>${segHTML("side",SIDES.map(s=>[s,s]),c.side)}</div>
+    <div class="field"><label>生年（任意・お年玉計算用）</label><input type="number" id="pBirth" inputmode="numeric" min="1900" max="2100" value="${esc(c.birth_year??"")}" placeholder="2018">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:var(--ink)">
+      <input type="checkbox" id="pEarly" style="width:20px;height:20px" ${c.early_birth?"checked":""}> 早生まれ（1〜3月生まれ）</label></div>
+    <div class="field"><label>配送先メモ</label><textarea id="pAddr" rows="2" placeholder="住所・郵便番号など">${esc(c.address_memo)}</textarea></div>
+    <div class="field"><label>メモ</label><textarea id="pNotes" rows="2">${esc(c.notes)}</textarea></div>
+    <button class="btn btn-primary" id="pSave">${existing?"保存する":"追加する"}</button>
+    <button class="btn btn-ghost mt" id="pCancel">キャンセル</button>`);
+  bindSegs($("modalBox"));
+  $("pCancel").onclick = closeModal;
+  $("pSave").onclick = ()=>{
+    const name = $("pName").value.trim();
+    if(!name){ toast("名前を入れてください"); return; }
+    const birth = $("pBirth").value ? Number($("pBirth").value) : null;
+    const rec = {
+      id: existing?.id || uid(), name,
+      relationship: $("pRel").value.trim(),
+      household_id: $("pHouse").value.trim(),
+      side: segVal($("modalBox"),"side"),
+      birth_year: birth,
+      early_birth: $("pEarly").checked,
+      address_memo: $("pAddr").value.trim(),
+      notes: $("pNotes").value.trim()
+    };
+    if(existing){
+      const i = state.contacts.findIndex(x=>x.id===existing.id);
+      if(i<0){
+        if(!confirm("この人物は相手が削除したようです。新しく登録し直しますか？")) return;
+        rec.id = uid(); state.contacts.push(rec);
+      } else state.contacts[i] = rec;
+    } else state.contacts.push(rec);
+    persist(); renderAll(); toast("保存しました");
+    if(onSaved) onSaved(rec); else closeModal();
+  };
+}
+
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  $("rulesBox").innerHTML = RULE_DEFS.map(([key,label])=>`
+    <div class="rule-row"><label>${label}</label>
+      <input type="number" inputmode="numeric" min="0" step="500" data-rule="${key}" value="${state.otoshidama_rules[key]}">
+      <span class="note">円</span></div>`).join("");
+  document.querySelectorAll("[data-rule]").forEach(inp=>{
+    inp.onchange = ()=>{
+      state.otoshidama_rules[inp.dataset.rule] = Math.max(0, Number(inp.value)||0);
+      persist(); renderHome(); toast("ルールを更新しました");
+    };
+  });
+  const pill = $("syncPill");
+  if(fb){
+    pill.textContent = "夫婦共有中"; pill.classList.add("shared");
+    $("shareStatus").textContent = "共有中です。相手の端末とリアルタイムに同期しています。";
+    $("shareSetup").style.display = "none";
+    $("shareActive").style.display = "block";
+  } else {
+    pill.textContent = "この端末のみ"; pill.classList.remove("shared");
+    $("shareStatus").textContent = "現在はこの端末だけに保存されています。夫婦で共有するには下の設定を一度だけ行ってください。";
+    $("shareSetup").style.display = "block";
+    $("shareActive").style.display = "none";
+  }
+}
+
+function download(filename, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+}
+function exportJSON(){
+  download("okaeshi-cho-" + todayStr() + ".json", JSON.stringify(state, null, 2), "application/json");
+}
+function exportCSV(){
+  const head = ["日付","区分","カテゴリ","イベント","相手","世帯","夫側/妻側/共通","金額","状態","担当","品物メモ","のし表書き"];
+  const q = v => '"' + String(v ?? "").replace(/"/g,'""') + '"';
+  const lines = state.transactions.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{
+    const c = contactById(t.contact_id) || {};
+    return [t.date, t.type==="GIFT_OUT"?"贈った":"いただいた", t.category, t.event_name,
+      c.name||"", c.household_id||"", c.side||"", t.amount, STATUS[t.status]||t.status,
+      t.handled_by, t.item_detail, t.noshi_memo].map(q).join(",");
+  });
+  download("okaeshi-cho-" + todayStr() + ".csv", "\uFEFF" + [head.map(q).join(","), ...lines].join("\r\n"), "text/csv");
+}
+
+/* ---------- Firebase共有（匿名認証・ログイン画面なし） ---------- */
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = ()=>reject(new Error("読み込み失敗: "+src));
+    document.head.appendChild(s);
+  });
+}
+function randomHouseholdId(){
+  const bytes = new Uint8Array(18);
+  crypto.getRandomValues(bytes);
+  return "h_" + [...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function connectShare(config, householdId, opts){
+  const silent = opts?.silent;
+  try{
+    if(!window.firebase){
+      const V = "10.14.1";
+      await loadScript("https://www.gstatic.com/firebasejs/"+V+"/firebase-app-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/"+V+"/firebase-auth-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/"+V+"/firebase-firestore-compat.js");
+    }
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(config);
+    await firebase.auth(app).signInAnonymously();
+    const db = firebase.firestore(app);
+    try{ await db.enablePersistence({synchronizeTabs:true}); }catch(e){ /* 複数タブ等では無効のまま進む */ }
+    const docRef = db.collection("households").doc(householdId);
+    const snap = await docRef.get();
+    const remoteState = snap.exists ? docToState(snap.data()) : null;
+    if(fb?.unsub) fb.unsub();
+    fb = { db, docRef, unsub:null };
+    if(remoteState){
+      lastSynced = JSON.parse(JSON.stringify(remoteState));
+      if(localStorage.getItem(LS_PENDING_KEY)){
+        // オフライン中の入力を共有側と合流させる（記録単位で統合）
+        setState(mergeStates(state, remoteState));
+        localStorage.removeItem(LS_PENDING_KEY);
+      } else {
+        setState(remoteState, true);
+      }
+      if(snap.data()?.state){
+        // 旧形式（state全体）からID別マップ形式へ一度だけ変換
+        await docRef.set(stateToDoc(state));
+        lastSynced = JSON.parse(JSON.stringify(state));
+      }
+    } else {
+      await docRef.set(stateToDoc(state));
+      lastSynced = JSON.parse(JSON.stringify(state));
+      localStorage.removeItem(LS_PENDING_KEY);
+    }
+    fb.unsub = docRef.onSnapshot(s=>{
+      if(s.exists && !s.metadata.hasPendingWrites){
+        const remote = docToState(s.data());
+        if(remote && JSON.stringify(remote) !== JSON.stringify(normalize(state))){
+          // 自分の未送信変更がある場合は、記録単位で合流してから送る
+          if(localStorage.getItem(LS_PENDING_KEY)){
+            lastSynced = JSON.parse(JSON.stringify(remote));
+            setState(mergeStates(state, remote));
+            localStorage.removeItem(LS_PENDING_KEY);
+          } else setState(remote, true);
+        }
+      }
+    }, err=>toast("同期エラー: "+err.message));
+    share = { config, householdId };
+    localStorage.setItem(LS_SHARE_KEY, JSON.stringify(share));
+    renderAll();
+    if(!silent) toast("夫婦共有を開始しました");
+    return true;
+  }catch(err){
+    console.error(err);
+    if(!silent) toast("共有に失敗しました: " + err.message);
+    return false;
+  }
+}
+function parseShareLink(text){
+  const m = String(text||"").match(/#share=([A-Za-z0-9+/=]+)/) || String(text||"").trim().match(/^([A-Za-z0-9+/=]{40,})$/);
+  if(!m) return null;
+  try{
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    return (parsed.config && parsed.householdId) ? parsed : null;
+  }catch(e){ return null; }
+}
+function shareLink(){
+  if(!share) return "";
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify(share))));
+  return location.origin + location.pathname + "#share=" + payload;
+}
+async function initShareFromURLorStorage(){
+  const m = location.hash.match(/#share=([A-Za-z0-9+/=]+)/);
+  if(m){
+    try{
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      history.replaceState(null, "", location.pathname);
+      const ok = await connectShare(parsed.config, parsed.householdId);
+      if(ok) toast("共有データに接続しました");
+      return;
+    }catch(e){ toast("共有リンクを読み取れませんでした"); }
+  }
+  try{
+    const saved = JSON.parse(localStorage.getItem(LS_SHARE_KEY) || "null");
+    if(saved?.config && saved?.householdId) await connectShare(saved.config, saved.householdId, {silent:true});
+  }catch(e){}
+}
+
+/* ---------- 初期化 ---------- */
+function renderAll(){ renderTabs(); renderHome(); renderHistory(); renderContacts(); renderSettings(); }
+
+$("fab").onclick = ()=>openTxForm(null);
+$("addContactBtn").onclick = ()=>openContactForm(null);
+["fKeyword","fYear","fCategory","fType","fNeedOnly"].forEach(id=>{
+  $(id).addEventListener("input", renderHistory);
+  $(id).addEventListener("change", renderHistory);
+});
+$("cKeyword").addEventListener("input", renderContacts);
+$("exportJsonBtn").onclick = exportJSON;
+$("exportCsvBtn").onclick = exportCSV;
+$("importBtn").onclick = ()=>$("importFile").click();
+$("importFile").addEventListener("change", async e=>{
+  const file = e.target.files[0]; if(!file) return;
+  try{
+    const parsed = JSON.parse(await file.text());
+    if(!Array.isArray(parsed.contacts) || !Array.isArray(parsed.transactions)) throw new Error("形式が違います");
+    if(!confirm("現在のデータを読み込んだ内容で置き換えますか？" +
+      (fb ? "相手の端末のデータも置き換わります。" : "") +
+      "実行前に現在のデータをJSONで書き出します。")) return;
+    exportJSON();
+    setState(parsed); toast("読み込みました");
+  }catch(err){ toast("読み込めませんでした: "+err.message); }
+  e.target.value = "";
+});
+$("resetBtn").onclick = ()=>{
+  if(fb){ toast("共有中はサンプルに戻せません。先に共有を解除してください"); return; }
+  if(!confirm("初期サンプルデータに戻しますか？現在のデータは消えます。実行前にJSONで書き出します。")) return;
+  exportJSON();
+  setState(sampleState()); toast("サンプルデータに戻しました");
+};
+$("clearBtn").onclick = ()=>{
+  if(!confirm("全データを空にしますか？" +
+    (fb ? "相手の端末のデータも空になります。" : "") +
+    "実行前にJSONで書き出します。")) return;
+  exportJSON();
+  setState({contacts:[],transactions:[],otoshidama_rules:state.otoshidama_rules,prepared:{}});
+  toast("空にしました");
+};
+$("connectBtn").onclick = async ()=>{
+  let config;
+  try{ config = JSON.parse($("fbConfig").value.trim()); }
+  catch(e){ toast("Firebase設定のJSONを確認してください"); return; }
+  if(!config.apiKey || !config.projectId){ toast("apiKey と projectId が必要です"); return; }
+  const householdId = $("householdCode").value.trim() || randomHouseholdId();
+  $("connectBtn").disabled = true; $("connectBtn").textContent = "接続中…";
+  await connectShare(config, householdId);
+  $("connectBtn").disabled = false; $("connectBtn").textContent = "共有を開始する";
+};
+$("copyShareLinkBtn").onclick = async ()=>{
+  const link = shareLink();
+  try{ await navigator.clipboard.writeText(link); toast("共有リンクをコピーしました。相手に送ってください"); }
+  catch(e){ prompt("このリンクを相手に送ってください", link); }
+};
+$("joinBtn").onclick = async ()=>{
+  const parsed = parseShareLink($("joinLink").value);
+  if(!parsed){ toast("共有リンクを確認してください"); return; }
+  if(state.transactions.length &&
+     !confirm("共有データに参加します。この端末の記録は共有側と合流します。よろしいですか？")) return;
+  localStorage.setItem(LS_PENDING_KEY, "1");
+  const ok = await connectShare(parsed.config, parsed.householdId);
+  if(ok) toast("共有データに参加しました");
+};
+$("disconnectBtn").onclick = ()=>{
+  if(!confirm("この端末の共有を解除しますか？データはこの端末に残ります。")) return;
+  if(fb?.unsub) fb.unsub();
+  fb = null; share = null;
+  localStorage.removeItem(LS_SHARE_KEY);
+  renderAll(); toast("共有を解除しました");
+};
+
+if(/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone)
+  $("iosInstallNote").style.display = "block";
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); deferredInstall = e;
+  $("installBtn").style.display = "block";
+});
+$("installBtn").onclick = async ()=>{
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null; $("installBtn").style.display = "none";
+};
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "visible") renderAll();
+});
+renderAll();
+initShareFromURLorStorage();
+</script>
+</body>
+</html>
