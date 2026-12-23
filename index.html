@@ -77,6 +77,13 @@ h2.sec .cnt.zero{background:var(--sage)}
 .alert-item.side-both{border-left-color:#9dbb97}
 .side-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .side-dot.side-husband{background:#7aa7c7}.side-dot.side-wife{background:#d29ab0}.side-dot.side-both{background:#9dbb97}
+.tree-side{margin:14px 2px 6px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+.tree-side .cnt2{font-size:11.5px;color:var(--muted);font-weight:600}
+.tree-house{margin:8px 0 2px 6px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.tree-kids{margin-left:14px;border-left:2px solid var(--line);padding-left:10px}
+.tree-kids.side-husband{border-left-color:#b9d2e4}
+.tree-kids.side-wife{border-left-color:#e8c8d6}
+.tree-kids.side-both{border-left-color:#c9dbc4}
 .b-out{background:var(--navy-soft);color:var(--navy)}
 .b-in{background:var(--amber-soft);color:var(--amber)}
 .alert-item{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line)}
@@ -350,7 +357,7 @@ service cloud.firestore {
 const LS_KEY = "okaeshi-cho-v1";
 const LS_SHARE_KEY = "okaeshi-cho-share-v1";
 const CATEGORIES = ["お祝い","お返し","お年玉","香典・お見舞い","その他"];
-const SIDES = ["夫側","妻側","共通"];
+const SIDES = ["父側","母側","共通"];
 const HANDLERS = ["夫","妻","共通"];
 const RELATIONSHIPS = ["父","母","兄","姉","弟","妹","甥","姪","祖父","祖母","いとこ",
   "友人","職場の上司","職場の同僚","近所","子どもの友達の親","先生・コーチ"];
@@ -368,14 +375,14 @@ const curYear = () => new Date().getFullYear();
 function sampleState(){
   const y = curYear();
   const contacts = [
-    {id:"c1",name:"山田 太郎",relationship:"兄",household_id:"山田家",side:"夫側",birth_year:null,address_memo:"東京都世田谷区…（サンプル）",notes:""},
-    {id:"c2",name:"山田 葵",relationship:"姪",household_id:"山田家",side:"夫側",birth_year:y-8,address_memo:"",notes:""},
-    {id:"c3",name:"山田 湊",relationship:"甥",household_id:"山田家",side:"夫側",birth_year:y-13,address_memo:"",notes:""},
-    {id:"c4",name:"佐藤 花",relationship:"妹",household_id:"佐藤家",side:"妻側",birth_year:null,address_memo:"神奈川県横浜市…（サンプル）",notes:""},
-    {id:"c5",name:"佐藤 凛",relationship:"姪",household_id:"佐藤家",side:"妻側",birth_year:y-5,address_memo:"",notes:""},
-    {id:"c6",name:"佐藤 悠真",relationship:"甥",household_id:"佐藤家",side:"妻側",birth_year:y-16,address_memo:"",notes:""},
-    {id:"c7",name:"高橋 健一",relationship:"友人",household_id:"高橋家",side:"共通",birth_year:null,address_memo:"",notes:"大学の同級生"},
-    {id:"c8",name:"鈴木 美咲",relationship:"職場",household_id:"",side:"共通",birth_year:null,address_memo:"",notes:""}
+    {id:"c1",name:"山田 太郎",reading:"やまだ たろう",relationship:"兄",household_id:"山田家",side:"父側",birth_year:null,address_memo:"東京都世田谷区…（サンプル）",notes:""},
+    {id:"c2",name:"山田 葵",reading:"やまだ あおい",relationship:"姪",household_id:"山田家",side:"父側",birth_year:y-8,address_memo:"",notes:""},
+    {id:"c3",name:"山田 湊",reading:"やまだ みなと",relationship:"甥",household_id:"山田家",side:"父側",birth_year:y-13,address_memo:"",notes:""},
+    {id:"c4",name:"佐藤 花",reading:"さとう はな",relationship:"妹",household_id:"佐藤家",side:"母側",birth_year:null,address_memo:"神奈川県横浜市…（サンプル）",notes:""},
+    {id:"c5",name:"佐藤 凛",reading:"さとう りん",relationship:"姪",household_id:"佐藤家",side:"母側",birth_year:y-5,address_memo:"",notes:""},
+    {id:"c6",name:"佐藤 悠真",reading:"さとう ゆうま",relationship:"甥",household_id:"佐藤家",side:"母側",birth_year:y-16,address_memo:"",notes:""},
+    {id:"c7",name:"高橋 健一",reading:"たかはし けんいち",relationship:"友人",household_id:"高橋家",side:"共通",birth_year:null,address_memo:"",notes:"大学の同級生"},
+    {id:"c8",name:"鈴木 美咲",reading:"すずき みさき",relationship:"職場",household_id:"",side:"共通",birth_year:null,address_memo:"",notes:""}
   ];
   const transactions = [
     {id:"t1",date:y+"-11-02",type:"GIFT_IN",category:"お祝い",event_name:"出産祝い",contact_id:"c1",amount:30000,item_detail:"現金・手渡し",related_transaction_id:null,status:"NEED_RETURN",handled_by:"夫",noshi_memo:"",updated_at:todayStr()},
@@ -483,8 +490,9 @@ function normalize(s){
   const base = sampleState();
   const contacts = (Array.isArray(s?.contacts) ? s.contacts : [])
     .filter(c=>c && c.id && c.name)
-    .map(c=>({ relationship:"", household_id:"", side:"共通", birth_year:null,
-               early_birth:false, address_memo:"", notes:"", ...c }));
+    .map(c=>({ relationship:"", reading:"", household_id:"", side:"共通", birth_year:null,
+               early_birth:false, address_memo:"", notes:"", ...c,
+               side: c.side==="夫側" ? "父側" : c.side==="妻側" ? "母側" : (c.side||"共通") }));
   const transactions = (Array.isArray(s?.transactions) ? s.transactions : [])
     .filter(t=>t && t.id && t.date && t.contact_id)
     .map(t=>({ type:"GIFT_OUT", category:"その他", event_name:"", amount:0,
@@ -560,9 +568,9 @@ function handlerBadge(h){
   const cls = h==="夫" ? "b-husband" : h==="妻" ? "b-wife" : "b-both";
   return `<span class="badge ${cls}">担当 ${esc(h)}</span>`;
 }
-const sideClass = side => side==="夫側" ? "side-husband" : side==="妻側" ? "side-wife" : "side-both";
+const sideClass = side => side==="父側" ? "side-husband" : side==="母側" ? "side-wife" : "side-both";
 function sideBadge(side){
-  const cls = side==="夫側" ? "b-side-husband" : side==="妻側" ? "b-side-wife" : "b-side-both";
+  const cls = side==="父側" ? "b-side-husband" : side==="母側" ? "b-side-wife" : "b-side-both";
   return `<span class="badge ${cls}">${esc(side)}</span>`;
 }
 function elapsedLabel(t){
@@ -813,19 +821,33 @@ function renderContacts(){
     `<button class="chip ${contactSide===s?"on":""}" data-cside="${s}">${s}</button>`).join("");
   document.querySelectorAll("[data-cside]").forEach(b=>b.onclick=()=>{contactSide=b.dataset.cside;renderContacts();});
   const kw = $("cKeyword").value.trim().toLowerCase();
-  const list = state.contacts
-    .filter(c=>(contactSide==="すべて"||c.side===contactSide) &&
-      (!kw || [c.name,c.household_id,c.relationship].join(" ").toLowerCase().includes(kw)))
-    .sort((a,b)=>(a.household_id||"").localeCompare(b.household_id||"","ja") || a.name.localeCompare(b.name,"ja"));
-  $("contactList").innerHTML = list.length ? list.map(c=>{
+  const readingOf = c => (c.reading||c.name||"").replace(/\s/g,"");
+  const byReading = (a,b)=>readingOf(a).localeCompare(readingOf(b),"ja");
+  const list = state.contacts.filter(c=>(contactSide==="すべて"||c.side===contactSide) &&
+    (!kw || [c.name,c.reading,c.household_id,c.relationship].join(" ").toLowerCase().includes(kw)));
+  const row = c=>{
     const rec = recommended(c, curYear(), new Date().getMonth()+1);
     return `<button class="contact-row" data-contact="${c.id}">
       <div class="avatar ${sideClass(c.side)}">${esc(c.name.slice(0,1))}</div>
       <div class="who"><b>${esc(c.name)}</b>
-        <span>${esc([c.relationship,c.household_id].filter(Boolean).join("・"))}${rec?"・"+"今年"+rec.stage.age+"歳 "+rec.stage.label:""}</span></div>
-      ${sideBadge(c.side)}
+        <span>${esc(c.relationship||"")}${rec?"・今年"+rec.stage.age+"歳 "+rec.stage.label:""}</span></div>
     </button>`;
-  }).join("") : `<div class="empty">該当する人物がいません</div>`;
+  };
+  let html = "";
+  for(const side of SIDES){
+    const members = list.filter(c=>c.side===side);
+    if(!members.length) continue;
+    html += `<div class="tree-side"><span class="side-dot ${sideClass(side)}"></span>${side}<span class="cnt2">${members.length}人</span></div>`;
+    const houses = {};
+    members.forEach(c=>{ const h=c.household_id||"世帯未設定"; (houses[h]=houses[h]||[]).push(c); });
+    const houseNames = Object.keys(houses).sort((a,b)=>
+      readingOf(houses[a].slice().sort(byReading)[0]).localeCompare(readingOf(houses[b].slice().sort(byReading)[0]),"ja"));
+    for(const h of houseNames){
+      html += `<div class="tree-house">🏠 ${esc(h)}</div>
+        <div class="tree-kids ${sideClass(side)}">${houses[h].slice().sort(byReading).map(row).join("")}</div>`;
+    }
+  }
+  $("contactList").innerHTML = html || `<div class="empty">該当する人物がいません</div>`;
   document.querySelectorAll("[data-contact]").forEach(b=>b.onclick=()=>openContactDetail(b.dataset.contact));
 }
 
@@ -1088,7 +1110,10 @@ function openContactForm(existing, onSaved){
   openModal(`
     <h3>${existing?"人物を編集":"人物を追加"}</h3>
     <div class="hint">子どもの生年を入れると、お年玉の推奨額が自動計算されます。</div>
-    <div class="field"><label>名前</label><input type="text" id="pName" value="${esc(c.name)}" placeholder="山田 太郎"></div>
+    <div class="grid2">
+      <div class="field"><label>名前</label><input type="text" id="pName" value="${esc(c.name)}" placeholder="山田 太郎"></div>
+      <div class="field"><label>よみがな（五十音順用）</label><input type="text" id="pReading" value="${esc(c.reading||"")}" placeholder="やまだ たろう"></div>
+    </div>
     <div class="grid2">
       <div class="field"><label>関係</label><select id="pRel">
         <option value="">選んでください</option>
@@ -1118,7 +1143,7 @@ function openContactForm(existing, onSaved){
     if(!name){ toast("名前を入れてください"); return; }
     const birth = $("pBirth").value ? Number($("pBirth").value) : null;
     const rec = {
-      id: existing?.id || uid(), name,
+      id: existing?.id || uid(), name, reading: $("pReading").value.trim(),
       relationship: $("pRel").value==="__custom" ? $("pRelCustom").value.trim() : $("pRel").value,
       household_id: $("pHouse").value.trim(),
       side: segVal($("modalBox"),"side"),
@@ -1176,7 +1201,7 @@ function exportJSON(){
   download("okaeshi-cho-" + todayStr() + ".json", JSON.stringify(state, null, 2), "application/json");
 }
 function exportCSV(){
-  const head = ["日付","区分","カテゴリ","イベント","相手","世帯","夫側/妻側/共通","金額","状態","品物メモ","のし表書き"];
+  const head = ["日付","区分","カテゴリ","イベント","相手","世帯","父側/母側/共通","金額","状態","品物メモ","のし表書き"];
   const q = v => '"' + String(v ?? "").replace(/"/g,'""') + '"';
   const lines = state.transactions.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{
     const c = contactById(t.contact_id) || {};
