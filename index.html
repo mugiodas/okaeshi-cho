@@ -718,6 +718,31 @@ function renderHome(){
   document.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>openTxDetail(b.dataset.recent));
 }
 
+function childStage(k, year, month){
+  // 学年が正。年齢だけでは未就学/小1や早生まれを判定できないため独立に持つ
+  let grade, age;
+  if(k.grade != null){
+    const fy = (month||1) >= 4 ? year : year-1;
+    const baseFy = k.grade_fy ?? fy;
+    grade = k.grade + (fy - baseFy);
+    age = k.age != null ? k.age + (year - (k.age_year ?? year))
+                        : (k.birth_year ? year - k.birth_year : null);
+  } else {
+    const st = schoolStage(k.birth_year, year, month||1, k.early_birth);
+    if(!st) return null;
+    grade = st.grade; age = st.age;
+  }
+  const key = grade<=0 ? "preschool" : grade<=3 ? "elem_low" : grade<=6 ? "elem_high"
+            : grade<=9 ? "junior_high" : grade<=12 ? "high_school" : "adult";
+  const label = grade<=0 ? "未就学児" : grade<=6 ? "小学"+grade+"年生"
+              : grade<=9 ? "中学"+(grade-6)+"年生" : grade<=12 ? "高校"+(grade-9)+"年生" : "大学生以上";
+  return {key, label, age, grade};
+}
+function childRec(k, year, month){
+  const st = childStage(k, year, month);
+  if(!st) return null;
+  return {stage: st, amount: Number(state.otoshidama_rules[st.key] || 0)};
+}
 function otoEntries(targetYear){
   const entries = [];
   for(const c of state.contacts){
@@ -729,7 +754,7 @@ function otoEntries(targetYear){
     }
     for(const k of (c.children||[])){
       if(!k.birth_year) continue;
-      const rec = recommended({birth_year:k.birth_year, early_birth:k.early_birth}, targetYear);
+      const rec = childRec(k, targetYear);
       if(rec && rec.stage.grade <= 16)
         entries.push({key:k.id, contactId:c.id, name:k.name, gender:k.gender||"", side:c.side,
           household:c.household_id, parentName:c.name, rec, item:"ポチ袋（"+k.name+"）"});
@@ -1091,7 +1116,7 @@ function openContactDetail(id){
     ${rec?`<div class="kv"><span>現在の年齢・学年</span><b>今年${rec.stage.age}歳・${rec.stage.label}</b></div>
            <div class="kv"><span>お年玉の推奨額</span><b>${yen(rec.amount)}</b></div>`:""}
     ${(c.children||[]).length?`<h2 class="sec">子ども（${c.children.length}人）</h2><div class="card">`+
-      c.children.map(k=>{ const r=recommended({birth_year:k.birth_year,early_birth:k.early_birth},curYear(),new Date().getMonth()+1);
+      c.children.map(k=>{ const r=childRec(k,curYear(),new Date().getMonth()+1);
         return `<div class="kv"><span>${esc(k.name)}${k.gender?"（"+esc(k.gender)+"）":""}</span><b>${r?"今年"+r.stage.age+"歳・"+r.stage.label+"・お年玉 "+yen(r.amount):""}</b></div>`;}).join("")+
       `</div>`:""}
     ${c.address_memo?`<div class="kv"><span>配送先メモ</span><b>${esc(c.address_memo)}</b></div>
@@ -1170,6 +1195,7 @@ function openContactForm(existing, onSaved){
     <div class="field"><label>子ども（お年玉対象・複数可）</label>
       <div id="childrenBox"></div>
       <button type="button" class="btn btn-ghost" id="addChildBtn" style="margin-top:6px">＋ 子どもを追加</button>
+      <p class="note" style="margin:6px 0 0">年齢だけでは未就学児か小学1年生か決められないので、学年は学年欄で選んでください。どちらも年度・年が変わると自動で進みます。</p>
     </div>
     <div class="field"><label>配送先メモ</label><textarea id="pAddr" rows="2" placeholder="住所・郵便番号など">${esc(c.address_memo)}</textarea></div>
     <div class="field"><label>メモ</label><textarea id="pNotes" rows="2">${esc(c.notes)}</textarea></div>
@@ -1185,6 +1211,14 @@ function openContactForm(existing, onSaved){
     const st = schoolStage(by, curYear(), new Date().getMonth()+1, false);
     return st ? Math.max(0, Math.min(13, st.grade)) : 1;
   };
+  const childGrade = k=>{
+    const st = childStage(k, curYear(), new Date().getMonth()+1);
+    return st ? Math.max(0, Math.min(13, st.grade)) : 1;
+  };
+  const childAge = k=>{
+    const st = childStage(k, curYear(), new Date().getMonth()+1);
+    return st && st.age != null ? st.age : "";
+  };
   const renderChildRows = ()=>{
     $("childrenBox").innerHTML = childRows.length ? childRows.map((k,i)=>`
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
@@ -1195,11 +1229,11 @@ function openContactForm(existing, onSaved){
           <option ${k.gender==="女の子"?"selected":""}>女の子</option>
         </select>
         <select data-kgrade="${i}" style="flex:1.1;min-width:0">
-          ${GRADE_OPTIONS.map(([g,label])=>`<option value="${g}" ${g===gradeOfBirth(k.birth_year)?"selected":""}>${label}</option>`).join("")}
+          ${GRADE_OPTIONS.map(([g,label])=>`<option value="${g}" ${g===childGrade(k)?"selected":""}>${label}</option>`).join("")}
         </select>
         <span style="display:flex;align-items:center;gap:2px;flex:.62;min-width:0">
           <input type="number" data-kage="${i}" inputmode="numeric" min="0" max="25"
-            value="${k.birth_year?curYear()-k.birth_year:""}" placeholder="歳" style="min-width:0;padding-left:8px;padding-right:4px">
+            value="${childAge(k)}" placeholder="歳" style="min-width:0;padding-left:8px;padding-right:4px">
           <span style="font-size:12px;color:var(--muted)">歳</span></span>
         <button type="button" class="status-btn" data-kdel="${i}" aria-label="削除">✕</button>
       </div>`).join("")
@@ -1207,31 +1241,19 @@ function openContactForm(existing, onSaved){
     document.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=()=>{
       collectChildren(); childRows.splice(Number(b.dataset.kdel),1); renderChildRows();
     });
-    document.querySelectorAll("[data-kgrade]").forEach(sel=>sel.addEventListener("change",()=>{
-      const i = sel.dataset.kgrade;
-      const now = new Date();
-      const fy = now.getMonth()+1 >= 4 ? now.getFullYear() : now.getFullYear()-1;
-      const birth = fy - 6 - Number(sel.value);
-      const ageIn = document.querySelector(`[data-kage="${i}"]`);
-      if(ageIn) ageIn.value = curYear() - birth;
-    }));
-    document.querySelectorAll("[data-kage]").forEach(inp=>inp.addEventListener("change",()=>{
-      const i = inp.dataset.kage;
-      const age = Number(inp.value);
-      if(!age && age!==0) return;
-      const sel = document.querySelector(`[data-kgrade="${i}"]`);
-      if(sel) sel.value = String(gradeOfBirth(curYear() - age));
-    }));
   };
   const collectChildren = ()=>{
+    const now = new Date();
+    const fy = now.getMonth()+1 >= 4 ? now.getFullYear() : now.getFullYear()-1;
     childRows = childRows.map((k,i)=>{
-      const now = new Date();
-      const fy = now.getMonth()+1 >= 4 ? now.getFullYear() : now.getFullYear()-1;
       const grade = Number(document.querySelector(`[data-kgrade="${i}"]`)?.value ?? 1);
+      const ageRaw = document.querySelector(`[data-kage="${i}"]`)?.value;
+      const age = ageRaw === "" || ageRaw == null ? null : Number(ageRaw);
       return { id:k.id||uid(),
         name: document.querySelector(`[data-kname="${i}"]`)?.value.trim() || "",
         gender: document.querySelector(`[data-kgender="${i}"]`)?.value || "",
-        birth_year: fy - 6 - grade, early_birth:false };
+        grade, grade_fy: fy, age, age_year: curYear(),
+        birth_year: age != null ? curYear() - age : fy - 6 - grade, early_birth:false };
     }).filter(k=>k.name);
     return childRows;
   };
