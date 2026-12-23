@@ -885,12 +885,12 @@ function openTxForm(existing, preset){
     <div class="note" id="fLastTx" style="margin-top:6px"></div></div>
     <div class="grid2">
       <div class="field"><label>イベント名</label><input type="text" id="fEvent" value="${esc(t.event_name)}" placeholder="出産祝い など"></div>
-      <div class="field"><label>金額（円・品物は概算）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000">
-        <div class="amt-chips" id="amtChips">
-          ${[1000,3000,5000,10000,20000,30000,50000,100000].map(v=>
-            `<button type="button" class="amt-chip" data-amt="${v}">${v>=10000 ? (v/10000)+"万円" : v.toLocaleString()+"円"}</button>`).join("")}
-        </div></div>
+      <div class="field"><label>金額（円・品物は概算）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000"></div>
     </div>
+    <div class="field"><div class="amt-chips" id="amtChips" style="margin-top:0">
+      ${[1000,3000,5000,10000,20000,30000,50000,100000].map(v=>
+        `<button type="button" class="amt-chip" data-amt="${v}">${v>=10000 ? (v/10000)+"万円" : v.toLocaleString()+"円"}</button>`).join("")}
+    </div></div>
     <div class="field"><label>状態</label>${segHTML("status",[["DONE","完了"],["IN_PROGRESS","手配中"],["NEED_RETURN","お返し待ち"]],t.status)}</div>
     <div class="field"><label>担当・支払者</label>${segHTML("handler",HANDLERS.map(h=>[h,h]),t.handled_by)}</div>
     <div class="field"><label>品物メモ・渡し方</label><input type="text" id="fItem" value="${esc(t.item_detail)}" placeholder="商品券・郵送 など"></div>
