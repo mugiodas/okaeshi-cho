@@ -359,6 +359,13 @@ const LS_SHARE_KEY = "okaeshi-cho-share-v1";
 const CATEGORIES = ["お祝い","お返し","お年玉","香典・お見舞い","その他"];
 const SIDES = ["父側","母側","共通"];
 const HANDLERS = ["夫","妻","共通"];
+const GRADE_OPTIONS = [[0,"未就学児"],[1,"小学1年生"],[2,"小学2年生"],[3,"小学3年生"],
+  [4,"小学4年生"],[5,"小学5年生"],[6,"小学6年生"],[7,"中学1年生"],[8,"中学2年生"],
+  [9,"中学3年生"],[10,"高校1年生"],[11,"高校2年生"],[12,"高校3年生"],[13,"卒業（大学生以上）"]];
+function currentGrade(c){
+  const st = schoolStage(c.birth_year, curYear(), new Date().getMonth()+1, c.early_birth);
+  return st ? Math.max(0, Math.min(13, st.grade)) : 1;
+}
 const RELATIONSHIPS = ["父","母","兄","姉","弟","妹","甥","姪","祖父","祖母","いとこ",
   "友人","職場の上司","職場の同僚","近所","子どもの友達の親","先生・コーチ"];
 const STATUS = { DONE:"完了", IN_PROGRESS:"手配中", NEED_RETURN:"お返し待ち" };
@@ -376,11 +383,11 @@ function sampleState(){
   const y = curYear();
   const contacts = [
     {id:"c1",name:"山田 太郎",reading:"やまだ たろう",relationship:"兄",household_id:"山田家",side:"父側",birth_year:null,address_memo:"東京都世田谷区…（サンプル）",notes:""},
-    {id:"c2",name:"山田 葵",reading:"やまだ あおい",relationship:"姪",household_id:"山田家",side:"父側",birth_year:y-8,address_memo:"",notes:""},
-    {id:"c3",name:"山田 湊",reading:"やまだ みなと",relationship:"甥",household_id:"山田家",side:"父側",birth_year:y-13,address_memo:"",notes:""},
+    {id:"c2",name:"山田 葵",reading:"やまだ あおい",relationship:"姪",is_child:true,household_id:"山田家",side:"父側",birth_year:y-8,address_memo:"",notes:""},
+    {id:"c3",name:"山田 湊",reading:"やまだ みなと",relationship:"甥",is_child:true,household_id:"山田家",side:"父側",birth_year:y-13,address_memo:"",notes:""},
     {id:"c4",name:"佐藤 花",reading:"さとう はな",relationship:"妹",household_id:"佐藤家",side:"母側",birth_year:null,address_memo:"神奈川県横浜市…（サンプル）",notes:""},
-    {id:"c5",name:"佐藤 凛",reading:"さとう りん",relationship:"姪",household_id:"佐藤家",side:"母側",birth_year:y-5,address_memo:"",notes:""},
-    {id:"c6",name:"佐藤 悠真",reading:"さとう ゆうま",relationship:"甥",household_id:"佐藤家",side:"母側",birth_year:y-16,address_memo:"",notes:""},
+    {id:"c5",name:"佐藤 凛",reading:"さとう りん",relationship:"姪",is_child:true,household_id:"佐藤家",side:"母側",birth_year:y-5,address_memo:"",notes:""},
+    {id:"c6",name:"佐藤 悠真",reading:"さとう ゆうま",relationship:"甥",is_child:true,household_id:"佐藤家",side:"母側",birth_year:y-16,address_memo:"",notes:""},
     {id:"c7",name:"高橋 健一",reading:"たかはし けんいち",relationship:"友人",household_id:"高橋家",side:"共通",birth_year:null,address_memo:"",notes:"大学の同級生"},
     {id:"c8",name:"鈴木 美咲",reading:"すずき みさき",relationship:"職場",household_id:"",side:"共通",birth_year:null,address_memo:"",notes:""}
   ];
@@ -491,7 +498,7 @@ function normalize(s){
   const contacts = (Array.isArray(s?.contacts) ? s.contacts : [])
     .filter(c=>c && c.id && c.name)
     .map(c=>({ relationship:"", reading:"", household_id:"", side:"共通", birth_year:null,
-               early_birth:false, address_memo:"", notes:"", ...c,
+               early_birth:false, is_child:null, address_memo:"", notes:"", ...c,
                side: c.side==="夫側" ? "父側" : c.side==="妻側" ? "母側" : (c.side||"共通") }));
   const transactions = (Array.isArray(s?.transactions) ? s.transactions : [])
     .filter(t=>t && t.id && t.date && t.contact_id)
@@ -536,6 +543,7 @@ function schoolStage(birthYear, year, month, early){
   return {key:"adult", label:"大学生以上", age, grade};
 }
 function recommended(contact, year, month){
+  if(contact.is_child === false) return null;
   const st = schoolStage(contact.birth_year, year, month || 1, contact.early_birth);
   if(!st) return null;
   return { stage: st, amount: Number(state.otoshidama_rules[st.key] || 0) };
@@ -1125,9 +1133,22 @@ function openContactForm(existing, onSaved){
       <div class="field"><label>世帯グループ</label><input type="text" id="pHouse" value="${esc(c.household_id)}" placeholder="山田家"></div>
     </div>
     <div class="field"><label>区分</label>${segHTML("side",SIDES.map(s=>[s,s]),c.side)}</div>
-    <div class="field"><label>生年（任意・お年玉計算用）</label><input type="number" id="pBirth" inputmode="numeric" min="1900" max="2100" value="${esc(c.birth_year??"")}" placeholder="2018">
-    <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:var(--ink)">
-      <input type="checkbox" id="pEarly" style="width:20px;height:20px" ${c.early_birth?"checked":""}> 早生まれ（1〜3月生まれ）</label></div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:700">
+        <input type="checkbox" id="pChild" style="width:22px;height:22px"
+          ${(c.is_child===true || (c.is_child==null && c.birth_year))?"checked":""}> 子ども（お年玉の対象）</label>
+      <div id="childBox" style="margin-top:10px">
+        <div class="grid2">
+          <div class="field" style="margin:0"><label>今の学年</label><select id="pGrade">
+            ${GRADE_OPTIONS.map(([g,label])=>`<option value="${g}" ${g===currentGrade(c)?"selected":""}>${label}</option>`).join("")}
+          </select></div>
+          <div class="field" style="margin:0"><label>生年（学年から自動）</label><input type="number" id="pBirth" inputmode="numeric" min="1900" max="2100" value="${esc(c.birth_year??"")}" placeholder="2018"></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:var(--ink)">
+          <input type="checkbox" id="pEarly" style="width:20px;height:20px" ${c.early_birth?"checked":""}> 早生まれ（1〜3月生まれ）</label>
+        <p class="note" style="margin:6px 0 0">学年は年度が変わると自動で進みます。生年を直接直してもOKです。</p>
+      </div>
+    </div>
     <div class="field"><label>配送先メモ</label><textarea id="pAddr" rows="2" placeholder="住所・郵便番号など">${esc(c.address_memo)}</textarea></div>
     <div class="field"><label>メモ</label><textarea id="pNotes" rows="2">${esc(c.notes)}</textarea></div>
     <button class="btn btn-primary" id="pSave">${existing?"保存する":"追加する"}</button>
@@ -1137,6 +1158,15 @@ function openContactForm(existing, onSaved){
     $("pRelCustom").style.display = $("pRel").value==="__custom" ? "block" : "none";
     if($("pRel").value==="__custom") $("pRelCustom").focus();
   });
+  const syncChild = ()=>{ $("childBox").style.display = $("pChild").checked ? "block" : "none"; };
+  $("pChild").addEventListener("change", syncChild); syncChild();
+  const gradeToBirth = ()=>{
+    const now = new Date();
+    const fy = now.getMonth()+1 >= 4 ? now.getFullYear() : now.getFullYear()-1;
+    $("pBirth").value = fy - 6 - Number($("pGrade").value) + ($("pEarly").checked ? 1 : 0);
+  };
+  $("pGrade").addEventListener("change", gradeToBirth);
+  $("pEarly").addEventListener("change", ()=>{ if($("pBirth").value) gradeToBirth(); });
   $("pCancel").onclick = closeModal;
   $("pSave").onclick = ()=>{
     const name = $("pName").value.trim();
@@ -1148,7 +1178,7 @@ function openContactForm(existing, onSaved){
       household_id: $("pHouse").value.trim(),
       side: segVal($("modalBox"),"side"),
       birth_year: birth,
-      early_birth: $("pEarly").checked,
+      early_birth: $("pEarly").checked, is_child: $("pChild").checked,
       address_memo: $("pAddr").value.trim(),
       notes: $("pNotes").value.trim()
     };
