@@ -217,6 +217,68 @@ pre{background:#26323d;color:#dbe7ef;border-radius:12px;padding:12px;overflow-x:
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .view{display:none}.view.on{display:block}
 @media (min-width:641px){.modal{border-radius:22px;margin-bottom:24px}.modal-bg{align-items:center}}
+
+/* ===== 密度最適化 ===== */
+header.top{padding:10px 16px 8px}
+header.top h1{font-size:19px}
+header.top p{font-size:11.5px;margin-top:1px}
+main{padding:2px 12px 96px}
+h2.sec{font-size:13.5px;margin:12px 2px 5px}
+.card{padding:6px 10px;border-radius:14px}
+.todo-banner{padding:8px 11px;font-size:13.5px;border-radius:14px}
+.todo-banner small{font-size:11.5px}
+.alert-item{padding:6px 2px 6px 8px;gap:8px;align-items:center}
+.alert-title{font-size:14.5px}
+.alert-meta{font-size:11.5px;margin-top:1px}
+.alert-amt{font-size:15px}
+.tx-badges{margin-top:3px}
+.badge{font-size:10.5px;padding:2px 7px}
+.status-btn{padding:5px 9px;font-size:11.5px;min-height:32px;border-radius:9px}
+.sum-grid{gap:8px}
+.sum-box{padding:7px 11px;border-radius:14px}
+.sum-box .lab{font-size:11px}
+.sum-box .val{font-size:18px;margin-top:1px}
+.bd-head{margin:8px 0 2px;font-size:11.5px}
+button.bd-row{padding:3px 0;font-size:12.5px}
+.oto-total .big{font-size:20px}
+.bills{gap:6px;margin:6px 0 2px}
+.bill{padding:5px 9px;font-size:12.5px;border-radius:10px}
+.oto-row{padding:4px 2px;gap:8px}
+.check{width:34px;height:34px;border-radius:10px}
+.tx{padding:6px 2px;gap:9px}
+.tx-ic{width:30px;height:30px;font-size:15px;border-radius:10px}
+.tx-title{font-size:14px}
+.tx-meta{font-size:11.5px}
+.tx-amt{font-size:14px}
+.contact-row{padding:6px 2px;gap:9px}
+.avatar{width:32px;height:32px;font-size:14px}
+.tree-side{margin:10px 2px 3px;font-size:13.5px}
+.tree-house{margin:6px 0 1px 6px;font-size:12px}
+.chips{gap:6px;margin:8px 0}
+.chip{padding:6px 11px;font-size:12.5px}
+nav.tabs{padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+nav.tabs button{font-size:10.5px;padding:4px 0;gap:1px}
+nav.tabs button .ic{font-size:19px}
+#fab{width:52px;height:52px;font-size:26px;bottom:calc(74px + env(safe-area-inset-bottom));right:14px}
+.field{margin-bottom:10px}
+.field label{font-size:12px;margin-bottom:4px}
+input,select,textarea{padding:10px 12px;font-size:15px;border-radius:11px}
+.seg{padding:3px;border-radius:12px}
+.seg button{padding:8px 4px;font-size:13.5px;border-radius:9px}
+.btn{padding:12px;font-size:14.5px;border-radius:12px}
+.modal{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal h3{font-size:17px}
+.modal .hint{font-size:12.5px;margin:2px 0 12px}
+.child-card{padding:8px;margin-bottom:6px}
+.kv{padding:6px 0;font-size:13.5px}
+.oto-row .who{min-width:0}
+.oto-row .who b{font-size:14.5px}
+.oto-row .who .gender{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:5px}
+.oto-row .who .meta{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bills{display:flex;flex-wrap:wrap}
+.bill small{display:inline;margin-right:4px}
+.balance{padding:9px;margin-bottom:8px}
+.balance b{font-size:17px}
 </style>
 </head>
 <body>
@@ -649,12 +711,11 @@ function renderHome(){
       <div class="alert-main">
         <div class="alert-title">${esc(contactName(t.contact_id))}｜${esc(t.event_name||t.category)}</div>
         <div class="alert-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_detail?"・"+esc(t.item_detail):""}${elapsedLabel(t)}</div>
-        <div class="tx-badges">${statusBadge(t.status)}</div>
+        <div class="tx-badges">${statusBadge(t.status)}${t.status==="NEED_RETURN"?`<span class="alert-meta">お返し目安 ${yen(Math.max(500,Math.round(t.amount/2/500)*500))}</span>`:""}</div>
       </div>
-      <div style="text-align:right">
+      <div style="text-align:right;flex:none">
         <div class="alert-amt">${yen(t.amount)}</div>
-        ${t.status==="NEED_RETURN"?`<div class="alert-meta">目安 ${yen(Math.max(500,Math.round(t.amount/2/500)*500))}</div>`:""}
-        <button class="status-btn" data-advance="${t.id}">${t.status==="NEED_RETURN"?"お返しを登録":"完了にする"}</button>
+        <button class="status-btn" data-advance="${t.id}" style="margin-top:3px">${t.status==="NEED_RETURN"?"お返しを登録":"完了にする"}</button>
       </div>
     </div>`).join("")
     : `<div class="empty">お返し待ち・手配中はありません。安心です。</div>`;
@@ -793,8 +854,8 @@ function renderOtoshidama(){
     ${kids.map(k=>`
       <div class="oto-row">
         <button class="check ${prepared[k.key]?"on":""}" data-prep="${k.key}" aria-label="準備完了">${prepared[k.key]?"✓":""}</button>
-        <div class="who"><b class="${prepared[k.key]?"done-txt":""}"><span class="side-dot ${sideClass(k.side)}"></span>${esc(k.name)}${k.gender?` <span style="font-weight:600;color:var(--muted);font-size:12px">${esc(k.gender)}</span>`:""}</b>
-          <span>今年${k.rec.stage.age}歳・${k.rec.stage.label}・${esc(k.side)}${k.household?"・"+esc(k.household):""}${k.parentName?"（"+esc(k.parentName)+"）":""}</span></div>
+        <div class="who"><b class="${prepared[k.key]?"done-txt":""}"><span class="side-dot ${sideClass(k.side)}"></span>${esc(k.name)}</b>${k.gender?`<span class="gender">${esc(k.gender)}</span>`:""}
+          <span class="meta">${k.rec.stage.age}歳・${k.rec.stage.label}・${esc(k.side)}${k.household?"・"+esc(k.household):""}${k.parentName?"（"+esc(k.parentName)+"）":""}</span></div>
         <b>${yen(k.rec.amount)}</b>
       </div>`).join("")}
     <button class="btn btn-sage mt" id="otoRegisterBtn">${targetYear}年お年玉をまとめて履歴に登録</button>`;
