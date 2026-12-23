@@ -165,6 +165,10 @@ nav.tabs{
 .rule-row label{flex:1;font-weight:700;font-size:14px}
 .rule-row input{width:130px;text-align:right}
 .note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.amt-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.amt-chip{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;
+  padding:9px 13px;font-size:13.5px;font-weight:700;min-height:40px}
+.amt-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .note code{background:var(--surface2);padding:1px 6px;border-radius:6px;font-size:11.5px;word-break:break-all}
 details{margin-top:10px}
 summary{font-weight:700;color:var(--navy);cursor:pointer;padding:8px 0;font-size:14px}
@@ -881,7 +885,11 @@ function openTxForm(existing, preset){
     <div class="note" id="fLastTx" style="margin-top:6px"></div></div>
     <div class="grid2">
       <div class="field"><label>イベント名</label><input type="text" id="fEvent" value="${esc(t.event_name)}" placeholder="出産祝い など"></div>
-      <div class="field"><label>金額（円・品物は概算）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000"></div>
+      <div class="field"><label>金額（円・品物は概算）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000">
+        <div class="amt-chips" id="amtChips">
+          ${[1000,3000,5000,10000,20000,30000,50000,100000].map(v=>
+            `<button type="button" class="amt-chip" data-amt="${v}">${v>=10000 ? (v/10000)+"万円" : v.toLocaleString()+"円"}</button>`).join("")}
+        </div></div>
     </div>
     <div class="field"><label>状態</label>${segHTML("status",[["DONE","完了"],["IN_PROGRESS","手配中"],["NEED_RETURN","お返し待ち"]],t.status)}</div>
     <div class="field"><label>担当・支払者</label>${segHTML("handler",HANDLERS.map(h=>[h,h]),t.handled_by)}</div>
@@ -915,6 +923,17 @@ function openTxForm(existing, preset){
   };
   $("fContact").addEventListener("change", syncContact);
   syncContact();
+  const syncAmtChips = ()=>{
+    const v = Number($("fAmount").value);
+    document.querySelectorAll("#amtChips .amt-chip").forEach(b=>
+      b.classList.toggle("on", Number(b.dataset.amt)===v));
+  };
+  document.querySelectorAll("#amtChips .amt-chip").forEach(b=>b.onclick=()=>{
+    $("fAmount").value = b.dataset.amt;
+    syncAmtChips();
+  });
+  $("fAmount").addEventListener("input", syncAmtChips);
+  syncAmtChips();
   $("fNewPerson").onclick = ()=>openContactForm(null, (rec)=>openTxForm(existing, Object.assign({}, preset, {contact_id:rec.id})));
   $("fCancel").onclick = closeModal;
   $("fSave").onclick = ()=>{
