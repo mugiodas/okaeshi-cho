@@ -278,6 +278,10 @@ input,select,textarea{padding:10px 12px;font-size:15px;border-radius:11px}
 .oto-group-head .total{margin-left:auto;font-size:14px}
 .oto-group .oto-row{border-bottom:1px dashed var(--line)}
 .oto-group .oto-row:last-child{border-bottom:none}
+.line-btn{border:1px solid #bfe3c8;background:#e9f7ee;color:#2e7d46;border-radius:999px;
+  padding:3px 9px;font-size:11px;font-weight:800;min-height:28px}
+.line-btn.done{background:#06c755;border-color:#06c755;color:#fff}
+.b-line{background:#e9f7ee;color:#2e7d46}
 .oto-row .who b{font-size:14.5px;display:inline}
 .oto-row .who .gender{display:inline;font-size:11.5px;color:var(--muted);font-weight:600;margin-left:5px}
 .oto-row .who .meta{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -580,7 +584,7 @@ function normalize(s){
     .filter(t=>t && t.id && t.date && t.contact_id)
     .map(t=>({ type:"GIFT_OUT", category:"その他", event_name:"", amount:0,
                item_detail:"", related_transaction_id:null, status:"DONE",
-               handled_by:"共通", noshi_memo:"", updated_at:"", ...t,
+               handled_by:"共通", noshi_memo:"", thanks_line:false, pay_mode:"money", item_name:"", updated_at:"", ...t,
                amount: Number(t.amount)||0 }));
   return {
     contacts, transactions,
@@ -703,12 +707,14 @@ function renderHome(){
   $("alertCnt").classList.toggle("zero", alerts.length===0);
   const needList = alerts.filter(t=>t.status==="NEED_RETURN");
   const progList = alerts.filter(t=>t.status==="IN_PROGRESS");
+  const linePending = state.transactions.filter(t=>t.type==="GIFT_IN" && !t.thanks_line).length;
   const oldest = needList.length
     ? Math.max(...needList.map(t=>Math.floor((Date.now()-new Date(t.date+"T00:00:00"))/86400000))) : 0;
-  $("todoBanner").innerHTML = alerts.length
+  $("todoBanner").innerHTML = (alerts.length || linePending)
     ? `<div class="todo-banner act"><span style="font-size:20px">📌</span><span>今日やること：${[
         needList.length?`お返し ${needList.length}件`:"",
-        progList.length?`手配の完了確認 ${progList.length}件`:""].filter(Boolean).join("・")}
+        progList.length?`手配の完了確認 ${progList.length}件`:"",
+        linePending?`LINEのお礼 ${linePending}件`:""].filter(Boolean).join("・")}
         <small>${needList.length?`いちばん古いお返しは受け取って${oldest}日${oldest>21?"（1か月が目安です）":""}。`:""}下のボタンからそのまま進められます。</small></span></div>`
     : `<div class="todo-banner clear"><span style="font-size:20px">🌿</span><span>今日やることはありません
         <small>お返し待ちも手配中もゼロです。</small></span></div>`;
@@ -717,7 +723,7 @@ function renderHome(){
       <div class="alert-main">
         <div class="alert-title">${esc(contactName(t.contact_id))}｜${esc(t.event_name||t.category)}</div>
         <div class="alert-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_detail?"・"+esc(t.item_detail):""}${elapsedLabel(t)}</div>
-        <div class="tx-badges">${statusBadge(t.status)}${t.status==="NEED_RETURN"?`<span class="alert-meta">お返し目安 ${yen(Math.max(500,Math.round(t.amount/2/500)*500))}</span>`:""}</div>
+        <div class="tx-badges">${statusBadge(t.status)}${t.status==="NEED_RETURN"?`<span class="alert-meta">お返し目安 ${yen(Math.max(500,Math.round(t.amount/2/500)*500))}</span>`:""}${t.type==="GIFT_IN"?`<button class="line-btn ${t.thanks_line?"done":""}" data-line="${t.id}">${t.thanks_line?"✓ LINEお礼済み":"LINEでお礼する"}</button>`:""}</div>
       </div>
       <div style="text-align:right;flex:none">
         <div class="alert-amt">${yen(t.amount)}</div>
@@ -730,6 +736,13 @@ function renderHome(){
     if(!t) return;
     if(t.status==="NEED_RETURN") openReturnForm(t);
     else { t.status="DONE"; t.updated_at=todayStr(); persist(); renderAll(); toast("完了にしました"); }
+  });
+  document.querySelectorAll("[data-line]").forEach(b=>b.onclick=()=>{
+    const t = state.transactions.find(x=>x.id===b.dataset.line);
+    if(!t) return;
+    t.thanks_line = !t.thanks_line; t.updated_at = todayStr();
+    persist(); renderAll();
+    toast(t.thanks_line ? "LINEお礼済みにしました" : "LINEお礼を未完了に戻しました");
   });
 
   // 今年の贈り合い
@@ -940,10 +953,10 @@ function renderHistory(){
       <div class="tx-ic ${t.type==="GIFT_OUT"?"out":"in"}">${t.type==="GIFT_OUT"?"🎁":"💐"}</div>
       <div class="tx-main">
         <div class="tx-title">${esc(contactName(t.contact_id))}｜${esc(t.event_name||t.category)}</div>
-        <div class="tx-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_detail?"・"+esc(t.item_detail):""}</div>
+        <div class="tx-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_name?"・🎁"+esc(t.item_name):""}${t.item_detail?"・"+esc(t.item_detail):""}</div>
         <div class="tx-badges">
           <span class="badge ${t.type==="GIFT_OUT"?"b-out":"b-in"}">${t.type==="GIFT_OUT"?"贈った":"いただいた"}</span>
-          ${c?sideBadge(c.side):""}${statusBadge(t.status)}
+          ${c?sideBadge(c.side):""}${statusBadge(t.status)}${t.type==="GIFT_IN"&&t.thanks_line?`<span class="badge b-line">✓ LINEお礼済み</span>`:""}
         </div>
       </div>
       <div class="tx-amt">${yen(t.amount)}</div>
@@ -1043,6 +1056,7 @@ function openTxDetail(id){
     ${t.noshi_memo?`<div class="kv"><span>のし表書き</span><b>${esc(t.noshi_memo)}</b></div>`:""}
     ${related?`<div class="kv"><span>元のお祝い</span><b>${esc(related.event_name)} ${yen(related.amount)}（${fmtDate(related.date)}）</b></div>`:""}
     ${returns.length?`<div class="kv"><span>お返し済み</span><b>${returns.map(r=>esc(r.event_name)+" "+yen(r.amount)).join("、")}</b></div>`:""}
+    ${t.type==="GIFT_IN"?`<button class="btn mt" id="mLine" style="background:${t.thanks_line?"#06c755":"#e9f7ee"};color:${t.thanks_line?"#fff":"#2e7d46"}">${t.thanks_line?"✓ LINEでお礼済み（タップで戻す）":"LINEでお礼したらここをタップ"}</button>`:""}
     ${t.type==="GIFT_IN" && t.status==="NEED_RETURN"
       ? `<button class="btn btn-sage mt" id="mReturn">このお祝いへのお返しを登録する（目安 半返し ${yen(Math.max(500, Math.round(t.amount/2/500)*500))}）</button>` : ""}
     <div class="btn-row">
@@ -1051,6 +1065,11 @@ function openTxDetail(id){
     </div>
     <button class="btn btn-ghost mt" id="mClose">閉じる</button>`, true);
   $("mClose").onclick = closeModal;
+  const mLine = $("mLine");
+  if(mLine) mLine.onclick = ()=>{
+    t.thanks_line = !t.thanks_line; t.updated_at = todayStr();
+    persist(); renderAll(); openTxDetail(t.id);
+  };
   $("mEdit").onclick = ()=>openTxForm(t);
   $("mDelete").onclick = ()=>{
     if(!confirm("この履歴を削除しますか？")) return;
@@ -1090,6 +1109,9 @@ function openTxForm(existing, preset){
     <h3>${existing?"履歴を編集":"履歴を登録"}</h3>
     <div class="hint">${esc(preset?.hint || "贈った／いただいたを記録します。")}</div>
     <div class="field"><label>区分</label>${segHTML("type",[["GIFT_OUT","贈った"],["GIFT_IN","いただいた"]],t.type)}</div>
+    <div class="field"><label>お金／品物</label>${segHTML("paymode",[["money","お金"],["item","品物"]], t.pay_mode||"money")}</div>
+    <div class="field" id="itemNameField" style="display:none"><label>品物名</label>
+      <input type="text" id="fItemName" value="${esc(t.item_name||"")}" placeholder="カタログギフト・ベビー用品セット など"></div>
     <div class="grid2">
       <div class="field"><label>日付</label><input type="date" id="fDate" value="${esc(t.date)}"></div>
       <div class="field"><label>カテゴリ</label><select id="fCat">${CATEGORIES.map(c=>`<option ${c===t.category?"selected":""}>${c}</option>`).join("")}</select></div>
@@ -1102,7 +1124,7 @@ function openTxForm(existing, preset){
     <div class="note" id="fLastTx" style="margin-top:6px"></div></div>
     <div class="grid2">
       <div class="field"><label>イベント名</label><input type="text" id="fEvent" value="${esc(t.event_name)}" placeholder="出産祝い など"></div>
-      <div class="field"><label>金額（円・品物は概算）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000"></div>
+      <div class="field"><label id="fAmountLab">金額（円）</label><input type="number" id="fAmount" inputmode="numeric" min="0" step="1000" value="${esc(t.amount)}" placeholder="10000"></div>
     </div>
     <div class="field"><div class="amt-chips" id="amtChips" style="margin-top:0">
       ${[1000,3000,5000,10000,20000,30000,50000,100000].map(v=>
@@ -1110,6 +1132,8 @@ function openTxForm(existing, preset){
     </div></div>
     <div class="field"><label>状態</label>${segHTML("status",[["DONE","完了"],["IN_PROGRESS","手配中"],["NEED_RETURN","お返し待ち"]],t.status)}</div>
     <div class="field"><label>品物メモ・渡し方</label><input type="text" id="fItem" value="${esc(t.item_detail)}" placeholder="商品券・郵送 など"></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:700">
+      <input type="checkbox" id="fLine" style="width:22px;height:22px" ${t.thanks_line?"checked":""}> LINEでお礼済み</label></div>
     <div class="field"><label>のしの表書きメモ</label><input type="text" id="fNoshi" value="${esc(t.noshi_memo)}" placeholder="御出産御祝 など"></div>
     <button class="btn btn-primary" id="fSave">${existing?"保存する":"登録する"}</button>
     <button class="btn btn-ghost mt" id="fCancel">キャンセル</button>`);
@@ -1147,6 +1171,15 @@ function openTxForm(existing, preset){
     syncAmtChips();
   });
   $("fAmount").addEventListener("input", syncAmtChips);
+  const syncPayMode = ()=>{
+    const item = segVal($("modalBox"),"paymode")==="item";
+    $("itemNameField").style.display = item ? "block" : "none";
+    $("amtChips").style.display = item ? "none" : "flex";
+    $("fAmountLab").textContent = item ? "概算金額（円・任意）" : "金額（円）";
+  };
+  document.querySelectorAll('[data-seg="paymode"] button').forEach(b=>
+    b.addEventListener("click", ()=>setTimeout(syncPayMode,0)));
+  syncPayMode();
   syncAmtChips();
   $("fNewPerson").onclick = ()=>openContactForm(null, (rec)=>openTxForm(existing, Object.assign({}, preset, {contact_id:rec.id})));
   $("fCancel").onclick = closeModal;
@@ -1170,7 +1203,8 @@ function openTxForm(existing, preset){
       related_transaction_id: t.related_transaction_id || null,
       status: segVal($("modalBox"),"status"),
       handled_by: existing?.handled_by || "共通",
-      noshi_memo: $("fNoshi").value.trim(),
+      noshi_memo: $("fNoshi").value.trim(), thanks_line: $("fLine").checked,
+      pay_mode: segVal($("modalBox"),"paymode"), item_name: $("fItemName").value.trim(),
       updated_at: todayStr()
     };
     if(existing){
