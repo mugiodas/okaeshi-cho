@@ -65,6 +65,18 @@ h2.sec .cnt.zero{background:var(--sage)}
 .b-wife{background:var(--rose-soft);color:#a85a72}
 .b-both{background:var(--sage-soft);color:var(--sage)}
 .b-side{background:var(--surface2);color:var(--muted)}
+.b-side-husband{background:var(--sky-soft);color:var(--sky)}
+.b-side-wife{background:#f7e8ee;color:#a85a72}
+.b-side-both{background:var(--sage-soft);color:var(--sage)}
+.avatar.side-husband{background:var(--sky-soft);color:var(--sky)}
+.avatar.side-wife{background:#f7e8ee;color:#a85a72}
+.avatar.side-both{background:var(--sage-soft);color:var(--sage)}
+.alert-item{border-left:4px solid transparent;padding-left:8px}
+.alert-item.side-husband{border-left-color:#7aa7c7}
+.alert-item.side-wife{border-left-color:#d29ab0}
+.alert-item.side-both{border-left-color:#9dbb97}
+.side-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.side-dot.side-husband{background:#7aa7c7}.side-dot.side-wife{background:#d29ab0}.side-dot.side-both{background:#9dbb97}
 .b-out{background:var(--navy-soft);color:var(--navy)}
 .b-in{background:var(--amber-soft);color:var(--amber)}
 .alert-item{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line)}
@@ -340,6 +352,8 @@ const LS_SHARE_KEY = "okaeshi-cho-share-v1";
 const CATEGORIES = ["お祝い","お返し","お年玉","香典・お見舞い","その他"];
 const SIDES = ["夫側","妻側","共通"];
 const HANDLERS = ["夫","妻","共通"];
+const RELATIONSHIPS = ["父","母","兄","姉","弟","妹","甥","姪","祖父","祖母","いとこ",
+  "友人","職場の上司","職場の同僚","近所","子どもの友達の親","先生・コーチ"];
 const STATUS = { DONE:"完了", IN_PROGRESS:"手配中", NEED_RETURN:"お返し待ち" };
 const RULE_DEFS = [
   ["preschool","未就学児"],["elem_low","小学校低学年"],["elem_high","小学校高学年"],
@@ -546,7 +560,11 @@ function handlerBadge(h){
   const cls = h==="夫" ? "b-husband" : h==="妻" ? "b-wife" : "b-both";
   return `<span class="badge ${cls}">担当 ${esc(h)}</span>`;
 }
-function sideBadge(side){ return `<span class="badge b-side">${esc(side)}</span>`; }
+const sideClass = side => side==="夫側" ? "side-husband" : side==="妻側" ? "side-wife" : "side-both";
+function sideBadge(side){
+  const cls = side==="夫側" ? "b-side-husband" : side==="妻側" ? "b-side-wife" : "b-side-both";
+  return `<span class="badge ${cls}">${esc(side)}</span>`;
+}
 function elapsedLabel(t){
   if(t.status!=="NEED_RETURN") return "";
   const days = Math.floor((Date.now() - new Date(t.date+"T00:00:00")) / 86400000);
@@ -603,7 +621,7 @@ function renderHome(){
     : `<div class="todo-banner clear"><span style="font-size:20px">🌿</span><span>今日やることはありません
         <small>お返し待ちも手配中もゼロです。</small></span></div>`;
   $("alertCard").innerHTML = alerts.length ? alerts.map(t=>`
-    <div class="alert-item">
+    <div class="alert-item ${sideClass(contactById(t.contact_id)?.side)}">
       <div class="alert-main">
         <div class="alert-title">${esc(contactName(t.contact_id))}｜${esc(t.event_name||t.category)}</div>
         <div class="alert-meta">${fmtDate(t.date)}・${esc(t.category)}${t.item_detail?"・"+esc(t.item_detail):""}${elapsedLabel(t)}</div>
@@ -645,7 +663,7 @@ function renderHome(){
       .map(([cid,p])=>{
         const c = contactById(cid);
         return `<button class="bd-row" data-person="${cid}">
-          <span class="bd-person"><span class="avatar">${esc((c?.name||"?").slice(0,1))}</span>
+          <span class="bd-person"><span class="avatar ${sideClass(c?.side)}">${esc((c?.name||"?").slice(0,1))}</span>
             <span><b style="color:var(--ink)">${esc(c?.name||"（削除された相手）")}</b>
             <small>${esc([c?.relationship,c?.household_id,c?.side].filter(Boolean).join("・"))}・${p.cnt}件</small></span></span>
           <span style="text-align:right;white-space:nowrap">贈 <b>${yen(p.out)}</b> ／ 受 <b>${yen(p.inn)}</b></span>
@@ -661,7 +679,7 @@ function renderHome(){
       const ids = new Set(state.contacts.filter(c=>c.side===side).map(c=>c.id));
       const o = sum(yearTx.filter(t=>ids.has(t.contact_id)&&t.type==="GIFT_OUT"));
       const i = sum(yearTx.filter(t=>ids.has(t.contact_id)&&t.type==="GIFT_IN"));
-      return (o||i) ? `<div class="bd-row"><span>${side}</span><span>贈<b>${yen(o)}</b> 受<b>${yen(i)}</b></span></div>` : "";
+      return (o||i) ? `<div class="bd-row"><span><span class="side-dot ${sideClass(side)}"></span>${side}</span><span>贈<b>${yen(o)}</b> 受<b>${yen(i)}</b></span></div>` : "";
     }).join("");
     $("breakdown").innerHTML =
       `<div class="bd-head">人物別（タップで詳細）</div>${personRows}` +
@@ -711,7 +729,7 @@ function renderOtoshidama(){
     ${kids.map(({c,rec})=>`
       <div class="oto-row">
         <button class="check ${prepared[c.id]?"on":""}" data-prep="${c.id}" aria-label="準備完了">${prepared[c.id]?"✓":""}</button>
-        <div class="who"><b class="${prepared[c.id]?"done-txt":""}">${esc(c.name)}</b>
+        <div class="who"><b class="${prepared[c.id]?"done-txt":""}"><span class="side-dot ${sideClass(c.side)}"></span>${esc(c.name)}</b>
           <span>今年${rec.stage.age}歳・${rec.stage.label}・${esc(c.side)}${c.household_id?"・"+esc(c.household_id):""}</span></div>
         <b>${yen(rec.amount)}</b>
       </div>`).join("")}
@@ -802,7 +820,7 @@ function renderContacts(){
   $("contactList").innerHTML = list.length ? list.map(c=>{
     const rec = recommended(c, curYear(), new Date().getMonth()+1);
     return `<button class="contact-row" data-contact="${c.id}">
-      <div class="avatar">${esc(c.name.slice(0,1))}</div>
+      <div class="avatar ${sideClass(c.side)}">${esc(c.name.slice(0,1))}</div>
       <div class="who"><b>${esc(c.name)}</b>
         <span>${esc([c.relationship,c.household_id].filter(Boolean).join("・"))}${rec?"・"+"今年"+rec.stage.age+"歳 "+rec.stage.label:""}</span></div>
       ${sideBadge(c.side)}
@@ -1072,7 +1090,13 @@ function openContactForm(existing, onSaved){
     <div class="hint">子どもの生年を入れると、お年玉の推奨額が自動計算されます。</div>
     <div class="field"><label>名前</label><input type="text" id="pName" value="${esc(c.name)}" placeholder="山田 太郎"></div>
     <div class="grid2">
-      <div class="field"><label>関係</label><input type="text" id="pRel" value="${esc(c.relationship)}" placeholder="甥・友人・職場"></div>
+      <div class="field"><label>関係</label><select id="pRel">
+        <option value="">選んでください</option>
+        ${RELATIONSHIPS.map(r=>`<option ${r===c.relationship?"selected":""}>${r}</option>`).join("")}
+        ${c.relationship && !RELATIONSHIPS.includes(c.relationship) ? `<option selected>${esc(c.relationship)}</option>` : ""}
+        <option value="__custom">その他（自由入力）</option>
+      </select>
+      <input type="text" id="pRelCustom" placeholder="関係を入力" style="display:none;margin-top:8px"></div>
       <div class="field"><label>世帯グループ</label><input type="text" id="pHouse" value="${esc(c.household_id)}" placeholder="山田家"></div>
     </div>
     <div class="field"><label>区分</label>${segHTML("side",SIDES.map(s=>[s,s]),c.side)}</div>
@@ -1084,6 +1108,10 @@ function openContactForm(existing, onSaved){
     <button class="btn btn-primary" id="pSave">${existing?"保存する":"追加する"}</button>
     <button class="btn btn-ghost mt" id="pCancel">キャンセル</button>`);
   bindSegs($("modalBox"));
+  $("pRel").addEventListener("change", ()=>{
+    $("pRelCustom").style.display = $("pRel").value==="__custom" ? "block" : "none";
+    if($("pRel").value==="__custom") $("pRelCustom").focus();
+  });
   $("pCancel").onclick = closeModal;
   $("pSave").onclick = ()=>{
     const name = $("pName").value.trim();
@@ -1091,7 +1119,7 @@ function openContactForm(existing, onSaved){
     const birth = $("pBirth").value ? Number($("pBirth").value) : null;
     const rec = {
       id: existing?.id || uid(), name,
-      relationship: $("pRel").value.trim(),
+      relationship: $("pRel").value==="__custom" ? $("pRelCustom").value.trim() : $("pRel").value,
       household_id: $("pHouse").value.trim(),
       side: segVal($("modalBox"),"side"),
       birth_year: birth,
